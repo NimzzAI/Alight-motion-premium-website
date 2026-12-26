@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DonationForm } from "@/components/site/DonationForm";
-import { SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { Reveal, SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { PageHeader } from "@/components/site/PageHeader";
 import { CornerBrackets } from "@/components/site/StudioDecor";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ function DonasiPage() {
       />
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
-        <div className="animate-fade-up stagger-1 lg:col-span-5">
+        <Reveal direction="left" className="lg:col-span-5">
           <SpotlightSurface className="relative p-6" interactive={false}>
             <CornerBrackets className="text-primary/20" />
 
@@ -64,9 +64,9 @@ function DonasiPage() {
               </Button>
             </a>
           </SpotlightSurface>
-        </div>
+        </Reveal>
 
-        <div className="animate-fade-up stagger-2 lg:col-span-7">
+        <Reveal direction="right" delay={90} className="lg:col-span-7">
           <div className="mb-4">
             <p className="font-mono text-xs text-muted-foreground">VERIFIKASI DUKUNGAN</p>
             <h2 className="mt-1 text-xl font-semibold text-foreground">
@@ -77,7 +77,7 @@ function DonasiPage() {
             </p>
           </div>
           <DonationForm />
-        </div>
+        </Reveal>
       </div>
     </section>
   );

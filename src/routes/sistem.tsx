@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { buildPageSeo } from "@/config/site";
 
 const description =
-  "Arsitektur dan keamanan sistem Alight Motion Premium Creator: failover otomatis 3 server (Theresa API, Kyzz API, Nimzz Gateway) tanpa menyimpan kredensial atau token pengguna.";
+  "Arsitektur dan keamanan sistem Alight Motion Premium Creator: failover otomatis multi-node tanpa menyimpan kredensial atau token pengguna.";
 
 export const Route = createFileRoute("/sistem")({
   head: () =>
@@ -24,8 +24,8 @@ const principles = [
   {
     num: "01",
     icon: "fa-solid fa-shuffle",
-    title: "Failover Otomatis 3 Tier",
-    desc: "Permintaan aktivasi diproses melalui Theresa API sebagai gateway utama, lalu otomatis dialihkan ke Kyzz API dan Nimzz Gateway bila server sebelumnya sibuk atau gangguan.",
+    title: "Failover Otomatis Multi-Node",
+    desc: "Permintaan aktivasi diproses melalui node prioritas utama, lalu otomatis dialihkan ke server cadangan bila node sebelumnya sedang sibuk atau gangguan.",
   },
   {
     num: "02",

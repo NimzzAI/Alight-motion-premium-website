@@ -10,7 +10,7 @@ import { buildPageSeo } from "@/config/site";
 import { useApiInfo } from "@/hooks/use-api-status";
 
 const description =
-  "Cek status 3-tier failover API Alight Motion Premium Creator secara real-time: Theresa API, Kyzz API, dan Nimzz Gateway lengkap dengan latensi dan spesifikasi paket.";
+  "Cek status multi-node gateway API Alight Motion Premium Creator secara real-time: status online/siaga, latensi server, dan spesifikasi paket.";
 
 export const Route = createFileRoute("/status")({
   head: () =>
@@ -29,10 +29,10 @@ function StatusPage() {
     <section className="container-page pt-8 pb-12 sm:pt-12">
       <PageHeader
         index="MONITORING"
-        label="Telemetri 3-Tier Failover Gateway"
+        label="Telemetri Multi-Node Gateway"
         detail="Live Check"
         title="Status Gateway API"
-        description="Memeriksa kesehatan seluruh server aktivasi secara real-time: Theresa API sebagai gateway utama, Kyzz API sebagai fallback #1, dan Nimzz Gateway sebagai fallback #2."
+        description="Memeriksa kesehatan seluruh node server aktivasi secara real-time lengkap dengan latensi respons dan spesifikasi paket Pro yang tersedia."
         actions={
           <Button asChild className="motion-press gap-2 rounded-xl">
             <Link to="/aktivasi">

@@ -39,19 +39,19 @@ export function HeroAmbientBackdrop() {
       >
         <defs>
           <radialGradient id="studioRadialPrimary" cx="76%" cy="22%" r="48%">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.13" />
-            <stop offset="55%" stopColor="var(--emerald-signal)" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.18" />
+            <stop offset="55%" stopColor="var(--cyan-signal)" stopOpacity="0.08" />
             <stop offset="100%" stopColor="var(--background)" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="studioRadialLeft" cx="14%" cy="18%" r="40%">
-            <stop offset="0%" stopColor="var(--emerald-signal)" stopOpacity="0.09" />
+            <stop offset="0%" stopColor="var(--cyan-signal)" stopOpacity="0.11" />
             <stop offset="100%" stopColor="var(--background)" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="bezierStroke" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="var(--primary)" stopOpacity="0" />
-            <stop offset="30%" stopColor="var(--primary)" stopOpacity="0.34" />
-            <stop offset="70%" stopColor="var(--emerald-signal)" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="var(--emerald-signal)" stopOpacity="0" />
+            <stop offset="30%" stopColor="var(--primary)" stopOpacity="0.48" />
+            <stop offset="70%" stopColor="var(--cyan-signal)" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="var(--cyan-signal)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -356,9 +356,9 @@ export function MotionStageFrame({ children }: { children: ReactNode }) {
         </svg>
       </div>
 
-      {/* Floating 3-Gateway Failover Badge (Top-Right) */}
+      {/* Floating Multi-Node Failover Badge (Top-Right) */}
       <div
-        className="animate-float-chip pointer-events-none absolute -top-4 -right-2 hidden items-center gap-2 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-lift backdrop-blur-md sm:flex"
+        className="animate-float-chip pointer-events-none absolute -top-4 -right-2 hidden items-center gap-2 rounded-xl border border-primary/35 bg-card/95 px-3 py-2 shadow-lift backdrop-blur-md sm:flex"
         aria-hidden="true"
       >
         <span className="relative flex h-2.5 w-2.5">
@@ -367,7 +367,7 @@ export function MotionStageFrame({ children }: { children: ReactNode }) {
         </span>
         <div>
           <p className="font-mono text-[10px] font-semibold text-foreground leading-none">
-            3-TIER GATEWAY
+            MULTI-NODE ACTIVE
           </p>
           <p className="mt-0.5 font-mono text-[9px] text-muted-foreground leading-none">
             Auto-Failover Ready

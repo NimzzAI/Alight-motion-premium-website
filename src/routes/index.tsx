@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
 
 const heroHighlights = [
   { label: "Tanpa Password", detail: "Hanya butuh email aktif" },
-  { label: "3-Tier Failover", detail: "Theresa → Kyzz → Nimzz" },
+  { label: "Multi-Node", detail: "Auto-failover 3 server" },
   { label: "Privasi Terjaga", detail: "Sensor PII & zero storage" },
 ];
 
@@ -133,7 +133,7 @@ const quickAnswers = [
   {
     num: "03",
     q: "Bagaimana jika server utama sibuk?",
-    a: "Sistem otomatis melakukan failover 3 tingkat: Theresa API → Kyzz API → Nimzz Gateway secara transparan.",
+    a: "Sistem otomatis beralih antar beberapa node server cadangan secara transparan agar aktivasi tetap lancar.",
   },
   {
     num: "04",

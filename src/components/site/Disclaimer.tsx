@@ -14,8 +14,8 @@ const clauses = [
   },
   {
     icon: "fa-solid fa-server",
-    title: "Multi-Gateway Failover",
-    body: "Ketersediaan layanan didukung sistem failover otomatis 3 server (Theresa API, Kyzz API, Nimzz Gateway), namun tetap bergantung pada layanan pihak ketiga.",
+    title: "Multi-Node Failover",
+    body: "Ketersediaan layanan didukung sistem failover otomatis beberapa node server, namun tetap bergantung pada layanan email pihak ketiga.",
   },
 ];
 

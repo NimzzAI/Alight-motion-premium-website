@@ -40,8 +40,8 @@ const sideTips = [
   },
   {
     icon: "fa-solid fa-shuffle",
-    title: "Failover 3 Server Otomatis",
-    desc: "Prioritas utama Theresa API, cadangan 1 Kyzz API, dan cadangan 2 Nimzz Gateway.",
+    title: "Failover Multi-Node Otomatis",
+    desc: "Sistem otomatis memilih server tercepat dan berpindah ke cadangan apabila node utama sedang sibuk.",
   },
 ];
 

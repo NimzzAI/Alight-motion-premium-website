@@ -6,10 +6,10 @@ export function ApiStatusDot() {
   const onlineCount = data?.gateways?.filter((g) => g.online).length ?? 0;
 
   const label = isPending
-    ? "Memeriksa 3 Gateway API..."
+    ? "Memeriksa Koneksi Server..."
     : online
-      ? `Gateway Aktif (${data?.activeGateway ?? "Online"})`
-      : "Semua Gateway Offline";
+      ? "Gateway Aktivasi Online"
+      : "Gateway Sedang Offline";
 
   return (
     <div
@@ -33,7 +33,7 @@ export function ApiStatusDot() {
           <span aria-hidden="true" className="text-border">
             ·
           </span>
-          <span>{onlineCount}/3 Server Siaga</span>
+          <span className="text-primary">{onlineCount}/3 Node Siaga</span>
         </>
       )}
     </div>

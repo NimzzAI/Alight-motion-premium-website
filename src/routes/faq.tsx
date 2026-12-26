@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { Reveal, SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { PageHeader } from "@/components/site/PageHeader";
 import {
   Accordion,
@@ -36,8 +36,8 @@ const faqs = [
     a: "Sebagian besar pesan verifikasi otomatis diarahkan oleh Gmail ke folder Spam, Promotions, atau Updates. Pastikan kamu memeriksa folder Spam terlebih dahulu.",
   },
   {
-    q: "Bagaimana cara kerja 3-Tier Failover API?",
-    a: "Permintaan kamu diproses pertama kali oleh Theresa API. Jika sedang penuh atau gangguan, sistem otomatis beralih ke Kyzz API lalu Nimzz Gateway tanpa kamu perlu mengulang dari awal.",
+    q: "Bagaimana cara kerja sistem Multi-Node Failover?",
+    a: "Permintaan kamu diproses oleh node server tercepat. Jika server utama sedang penuh atau gangguan, sistem otomatis beralih ke node cadangan tanpa kamu perlu mengulang dari awal.",
   },
   {
     q: "Apakah Magic Link boleh dibagikan ke orang lain?",
@@ -92,25 +92,27 @@ function FaqPage() {
         }
       />
 
-      <SpotlightSurface className="animate-fade-up stagger-1 mt-8 px-6 py-2" interactive={false}>
-        <Accordion type="single" collapsible className="w-full">
-          {faqs.map((faq, index) => (
-            <AccordionItem key={faq.q} value={faq.q}>
-              <AccordionTrigger className="py-4 text-left text-sm font-semibold hover:no-underline sm:text-base">
-                <span className="flex items-center gap-3.5">
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/25 bg-primary/10 font-mono text-[11px] font-semibold text-primary tabular-nums">
-                    0{index + 1}
+      <Reveal delay={80} className="mt-8">
+        <SpotlightSurface className="px-6 py-2" interactive={false}>
+          <Accordion type="single" collapsible className="w-full">
+            {faqs.map((faq, index) => (
+              <AccordionItem key={faq.q} value={faq.q}>
+                <AccordionTrigger className="py-4 text-left text-sm font-semibold hover:no-underline sm:text-base">
+                  <span className="flex items-center gap-3.5">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/25 bg-primary/10 font-mono text-[11px] font-semibold text-primary tabular-nums">
+                      0{index + 1}
+                    </span>
+                    <span>{faq.q}</span>
                   </span>
-                  <span>{faq.q}</span>
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="pb-5 pl-9 text-sm leading-relaxed text-muted-foreground">
-                {faq.a}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </SpotlightSurface>
+                </AccordionTrigger>
+                <AccordionContent className="pb-5 pl-9 text-sm leading-relaxed text-muted-foreground">
+                  {faq.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </SpotlightSurface>
+      </Reveal>
     </section>
   );
 }

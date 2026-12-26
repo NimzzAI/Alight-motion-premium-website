@@ -102,8 +102,8 @@ export function WelcomeModal() {
                 untuk diperjualbelikan kembali.
               </span>
               <span className="block">
-                Didukung failover otomatis 3 server (Theresa API, Kyzz API, Nimzz Gateway) tanpa
-                pernah meminta password akun kamu.
+                Didukung sistem failover otomatis multi-node tanpa pernah meminta password akun
+                kamu.
               </span>
             </DialogDescription>
           </DialogHeader>

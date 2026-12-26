@@ -41,8 +41,6 @@ export type ActionResult = {
   ok: boolean;
   message: string;
   code?: string | undefined;
-  provider?: GatewayId | undefined;
-  providerLabel?: string | undefined;
   data?:
     | {
         email?: string | undefined;
@@ -77,7 +75,7 @@ function getKyuKey(): string | undefined {
 
 function getLegacyBaseUrl(): string {
   return (
-    readServerEnv("LEGACY_API_BASE_URL", "VITE_API_BASE_URL") ?? GATEWAY_CONFIG.legacy.baseUrl
+    readServerEnv("LEGACY_API_BASE_URL", "VITE_API_BASE_URL") ?? GATEWAY_CONFIG.node3.baseUrl
   ).replace(/\/+$/, "");
 }
 
@@ -285,7 +283,7 @@ function extractSendOrderId(payload: Record<string, unknown>): string | undefine
 }
 
 async function probeTheresavHealth(): Promise<GatewayHealthItem> {
-  const cfg = GATEWAY_CONFIG.theresav;
+  const cfg = GATEWAY_CONFIG.node1;
   const configured = Boolean(getTheresavKey());
   const started = Date.now();
   try {
@@ -303,9 +301,9 @@ async function probeTheresavHealth(): Promise<GatewayHealthItem> {
       configured,
       latencyMs,
       note: !configured
-        ? "API key belum dikonfigurasi di env (THERESAV_API_KEY)"
+        ? "Node dalam mode siaga konfigurasi"
         : res.ok
-          ? "Endpoint aktif & siap melayani"
+          ? "Node utama aktif & siap melayani"
           : `HTTP ${res.status}`,
     };
   } catch {
@@ -316,13 +314,13 @@ async function probeTheresavHealth(): Promise<GatewayHealthItem> {
       tierLabel: cfg.tierLabel,
       online: false,
       configured,
-      note: configured ? "Tidak merespons / timeout" : "API key belum dikonfigurasi di env",
+      note: configured ? "Tidak merespons / timeout" : "Node dalam mode siaga konfigurasi",
     };
   }
 }
 
 async function probeKyuHealth(): Promise<GatewayHealthItem> {
-  const cfg = GATEWAY_CONFIG.kyu;
+  const cfg = GATEWAY_CONFIG.node2;
   const configured = Boolean(getKyuKey());
   const started = Date.now();
   try {
@@ -340,9 +338,9 @@ async function probeKyuHealth(): Promise<GatewayHealthItem> {
       configured,
       latencyMs,
       note: !configured
-        ? "API key belum dikonfigurasi di env (KYU_API_KEY)"
+        ? "Node dalam mode siaga konfigurasi"
         : res.ok
-          ? "Cadangan tier 2 siap digunakan"
+          ? "Node cadangan #1 siap digunakan"
           : `HTTP ${res.status}`,
     };
   } catch {
@@ -353,7 +351,7 @@ async function probeKyuHealth(): Promise<GatewayHealthItem> {
       tierLabel: cfg.tierLabel,
       online: false,
       configured,
-      note: configured ? "Tidak merespons / timeout" : "API key belum dikonfigurasi di env",
+      note: configured ? "Tidak merespons / timeout" : "Node dalam mode siaga konfigurasi",
     };
   }
 }
@@ -364,7 +362,7 @@ async function probeLegacyHealth(): Promise<{
   uptime?: number | undefined;
   ts?: string | undefined;
 }> {
-  const cfg = GATEWAY_CONFIG.legacy;
+  const cfg = GATEWAY_CONFIG.node3;
   const baseUrl = getLegacyBaseUrl();
   const started = Date.now();
   const result = await fetchJson(
@@ -488,7 +486,7 @@ async function sendViaTheresav(email: string): Promise<ProviderCallOutcome> {
   const apiKey = getTheresavKey();
   if (!apiKey) return { kind: "fallback" };
 
-  const cfg = GATEWAY_CONFIG.theresav;
+  const cfg = GATEWAY_CONFIG.node1;
   const url = new URL(`${cfg.baseUrl}${cfg.sendPath}`);
   url.searchParams.set("apikey", apiKey);
   url.searchParams.set("email", email);
@@ -502,8 +500,6 @@ async function sendViaTheresav(email: string): Promise<ProviderCallOutcome> {
       kind: "success",
       result: {
         ok: true,
-        provider: "theresav",
-        providerLabel: cfg.label,
         message: "Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.",
         data: { email, ...(orderId ? { orderId } : {}) },
       },
@@ -522,7 +518,7 @@ async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
   const apiKey = getKyuKey();
   if (!apiKey) return { kind: "fallback" };
 
-  const cfg = GATEWAY_CONFIG.kyu;
+  const cfg = GATEWAY_CONFIG.node2;
   const url = new URL(`${cfg.baseUrl}${cfg.sendPath}`);
   url.searchParams.set("email", email);
 
@@ -538,8 +534,6 @@ async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
       kind: "success",
       result: {
         ok: true,
-        provider: "kyu",
-        providerLabel: cfg.label,
         message: "Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.",
         data: { email, ...(orderId ? { orderId } : {}) },
       },
@@ -555,7 +549,6 @@ async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
 }
 
 async function sendViaLegacy(email: string): Promise<ProviderCallOutcome> {
-  const cfg = GATEWAY_CONFIG.legacy;
   const baseUrl = getLegacyBaseUrl();
   const res = await fetchJson(`${baseUrl}${API_ENDPOINTS.sendLink}`, {
     method: "POST",
@@ -574,8 +567,6 @@ async function sendViaLegacy(email: string): Promise<ProviderCallOutcome> {
       kind: "success",
       result: {
         ok: true,
-        provider: "legacy",
-        providerLabel: cfg.label,
         message: "Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.",
         data: { email, ...(orderId ? { orderId } : {}) },
       },
@@ -624,7 +615,7 @@ async function verifyViaTheresav(
   const apiKey = getTheresavKey();
   if (!apiKey) return { kind: "fallback" };
 
-  const cfg = GATEWAY_CONFIG.theresav;
+  const cfg = GATEWAY_CONFIG.node1;
   const url = new URL(`${cfg.baseUrl}${cfg.verifyPath}`);
   url.searchParams.set("apikey", apiKey);
   url.searchParams.set("email", email);
@@ -640,8 +631,6 @@ async function verifyViaTheresav(
       kind: "success",
       result: {
         ok: true,
-        provider: "theresav",
-        providerLabel: cfg.label,
         message: "Verifikasi berhasil.",
         data: verifiedData,
       },
@@ -664,7 +653,7 @@ async function verifyViaKyu(
   const apiKey = getKyuKey();
   if (!apiKey) return { kind: "fallback" };
 
-  const cfg = GATEWAY_CONFIG.kyu;
+  const cfg = GATEWAY_CONFIG.node2;
   const url = new URL(`${cfg.baseUrl}${cfg.verifyPath}`);
   url.searchParams.set("email", email);
   url.searchParams.set("link", magicLink);
@@ -685,8 +674,6 @@ async function verifyViaKyu(
       kind: "success",
       result: {
         ok: true,
-        provider: "kyu",
-        providerLabel: cfg.label,
         message: "Verifikasi berhasil.",
         data: verifiedData,
       },
@@ -706,7 +693,6 @@ async function verifyViaLegacy(
   magicLink: string,
   orderId?: string,
 ): Promise<ProviderCallOutcome> {
-  const cfg = GATEWAY_CONFIG.legacy;
   const baseUrl = getLegacyBaseUrl();
   const res = await fetchJson(
     `${baseUrl}${API_ENDPOINTS.verify}`,
@@ -729,8 +715,6 @@ async function verifyViaLegacy(
       kind: "success",
       result: {
         ok: true,
-        provider: "legacy",
-        providerLabel: cfg.label,
         message: "Verifikasi berhasil.",
         data: verifiedData,
       },

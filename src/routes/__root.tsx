@@ -16,6 +16,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { BottomNav } from "@/components/site/BottomNav";
 import { NimzzAI } from "@/components/site/NimzzAI";
+import { ScrollProgressBar } from "@/components/site/MotionPrimitives";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig, absoluteUrl } from "@/config/site";
 
@@ -216,12 +217,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("amp-studio-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("amp-studio-theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}}catch(e){}})();`,
           }}
         />
       </head>
@@ -237,9 +238,14 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useLocation({ select: (location) => location.pathname });
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <div className="bg-studio-grid flex min-h-screen flex-col">
+        <ScrollProgressBar />
         <Navbar />
         <main className="flex-1">
           <div key={pathname} className="animate-page-enter">

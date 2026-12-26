@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 
 import { Reveal, SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
@@ -17,11 +17,12 @@ import { buildPageSeo } from "@/config/site";
 import {
   getTestimonials,
   simulateLiveTestimonial,
+  type TestimonialFeedSnapshot,
   type TestimonialRecord,
 } from "@/lib/testimonials.functions";
 
 const description =
-  "Live Canvas Testimoni aktivasi Alight Motion Premium secara real-time dengan perlindungan sensor privasi otomatis untuk email, UID, dan Order ID.";
+  "Live Canvas Testimoni aktivasi Alight Motion Premium secara real-time via Server-Sent Events (SSE) dengan sensor privasi otomatis untuk email, UID, dan Order ID.";
 
 export const Route = createFileRoute("/testimoni")({
   head: () =>
@@ -33,8 +34,8 @@ export const Route = createFileRoute("/testimoni")({
   component: TestimoniPage,
 });
 
-function formatRelativeTime(iso: string): string {
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+function formatRelativeTime(iso: string, nowMs: number): string {
+  const diffSec = Math.max(0, Math.floor((nowMs - new Date(iso).getTime()) / 1000));
   if (diffSec < 45) return "Baru saja";
   const mins = Math.floor(diffSec / 60);
   if (mins < 60) return `${mins} menit lalu`;
@@ -43,7 +44,6 @@ function formatRelativeTime(iso: string): string {
   return `${Math.floor(hours / 24)} hari lalu`;
 }
 
-// Spatial coordinates for cards on the interactive canvas board
 const BOARD_POSITIONS = [
   { x: 24, y: 24, rotate: -0.6 },
   { x: 470, y: 32, rotate: 0.7 },
@@ -61,10 +61,12 @@ function TestimoniPage() {
   const triggerSimulate = useServerFn(simulateLiveTestimonial);
 
   const [viewMode, setViewMode] = useState<"board" | "grid">("board");
-  const [boardTheme, setBoardTheme] = useState<CanvasTheme>("obsidian");
+  const [boardTheme, setBoardTheme] = useState<CanvasTheme>("emerald");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sseConnected, setSseConnected] = useState(false);
+  const [justArrivedId, setJustArrivedId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
-  // Interactive spatial canvas pan & zoom state
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
@@ -73,16 +75,85 @@ function TestimoniPage() {
   const feedQuery = useQuery({
     queryKey: ["testimonials-feed"],
     queryFn: () => fetchFeed(),
-    refetchInterval: 5000,
+    refetchInterval: sseConnected ? 30000 : 5000,
     staleTime: 3000,
   });
+
+  // Live relative clock tick every 10 seconds
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Genuine Real-Time Server-Sent Events (SSE) subscription
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof EventSource === "undefined") return;
+
+    const es = new EventSource("/api/testimonials-stream");
+
+    es.onopen = () => setSseConnected(true);
+    es.onerror = () => setSseConnected(false);
+
+    const onInit = (event: MessageEvent) => {
+      try {
+        const snapshot = JSON.parse(event.data) as TestimonialFeedSnapshot;
+        queryClient.setQueryData(["testimonials-feed"], snapshot);
+        setSseConnected(true);
+      } catch {
+        // ignore malformed event
+      }
+    };
+
+    const onActivation = (event: MessageEvent) => {
+      try {
+        const payload = JSON.parse(event.data) as {
+          record: TestimonialRecord;
+          totalCount: number;
+          serverTime: string;
+        };
+
+        queryClient.setQueryData<TestimonialFeedSnapshot>(["testimonials-feed"], (prev) => {
+          const existing = prev?.records ?? [];
+          if (existing.some((r) => r.id === payload.record.id)) {
+            return prev;
+          }
+          return {
+            records: [payload.record, ...existing].slice(0, 40),
+            totalCount: payload.totalCount,
+            serverTime: payload.serverTime,
+          };
+        });
+
+        setSelectedId(payload.record.id);
+        setJustArrivedId(payload.record.id);
+        setNowMs(Date.now());
+        toast.success(`Aktivasi real-time baru: ${payload.record.maskedEmail}`);
+        setTimeout(() => {
+          setJustArrivedId((curr) => (curr === payload.record.id ? null : curr));
+        }, 4500);
+      } catch {
+        // ignore malformed event
+      }
+    };
+
+    es.addEventListener("init", onInit as EventListener);
+    es.addEventListener("activation", onActivation as EventListener);
+
+    return () => {
+      es.removeEventListener("init", onInit as EventListener);
+      es.removeEventListener("activation", onActivation as EventListener);
+      es.close();
+    };
+  }, [queryClient]);
 
   const simulateMutation = useMutation({
     mutationFn: () => triggerSimulate({ data: {} }),
     onSuccess: (newRecord) => {
-      void queryClient.invalidateQueries({ queryKey: ["testimonials-feed"] });
-      setSelectedId(newRecord.id);
-      toast.success(`Aktivasi baru masuk: ${newRecord.maskedEmail}`);
+      if (!sseConnected) {
+        void queryClient.invalidateQueries({ queryKey: ["testimonials-feed"] });
+        setSelectedId(newRecord.id);
+        toast.success(`Aktivasi baru masuk: ${newRecord.maskedEmail}`);
+      }
     },
   });
 
@@ -131,10 +202,10 @@ function TestimoniPage() {
     <section className="container-page pt-8 pb-16 sm:pt-12">
       <PageHeader
         index="LIVE CANVAS"
-        label="Bukti Aktivasi Real-Time"
-        detail="Sensor Privasi Otomatis"
+        label="Stream Aktivasi Real-Time"
+        detail={sseConnected ? "SSE Live Terhubung" : "Auto-Sync Aktif"}
         title="Canvas Testimoni Aktivasi"
-        description="Setiap aktivasi Alight Motion Pro yang berhasil diverifikasi otomatis digambarkan ke dalam kartu HTML5 Canvas secara real-time. Seluruh data sensitif pengguna seperti alamat email, UID, dan nomor Order GPA disensor otomatis demi menjaga privasi."
+        description="Setiap aktivasi Alight Motion Pro yang berhasil langsung mengalir secara real-time (SSE) dan digambarkan ke kartu HTML5 Canvas HD. Seluruh data sensitif pengguna disensor otomatis demi privasi."
         actions={
           <>
             <Button
@@ -153,7 +224,7 @@ function TestimoniPage() {
                 }
                 aria-hidden="true"
               />
-              <span>Simulasikan Aktivasi Masuk</span>
+              <span>Uji Stream Real-Time</span>
             </Button>
 
             <Button asChild size="sm" className="motion-press gap-2 rounded-xl">
@@ -166,30 +237,41 @@ function TestimoniPage() {
         }
       />
 
-      {/* Live Telemetry Bar */}
+      {/* Live SSE Telemetry Bar */}
       <Reveal className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-3.5 text-xs shadow-soft">
           <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
             <span className="inline-flex items-center gap-2 font-medium text-foreground">
-              <i className="fa-solid fa-satellite-dish text-success" aria-hidden="true" />
-              <span>Sinkronisasi Live Aktif (Auto-Refresh 5 dtk)</span>
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span className="animate-pulse-ring absolute inset-0 rounded-full bg-success" />
+                <span className="relative h-2.5 w-2.5 rounded-full bg-success" />
+              </span>
+              <span>
+                {sseConnected
+                  ? "LIVE SSE Real-Time Terhubung"
+                  : "Sinkronisasi Otomatis Aktif (5 dtk)"}
+              </span>
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">
+            <span aria-hidden="true" className="text-border">
+              ·
+            </span>
+            <span className="font-mono text-primary tabular-nums">
               Total Tercatat: {feedQuery.data?.totalCount ?? "—"} Aktivasi
             </span>
-            <span aria-hidden="true">·</span>
-            <span>Proteksi PII: Email, UID &amp; Order ID Disensor</span>
+            <span aria-hidden="true" className="text-border">
+              ·
+            </span>
+            <span>Proteksi PII Otomatis</span>
           </div>
 
           {/* View Mode Switcher */}
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-surface p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-border bg-surface p-1">
             <button
               type="button"
               onClick={() => setViewMode("board")}
-              className={`motion-press inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+              className={`motion-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                 viewMode === "board"
-                  ? "bg-card text-foreground shadow-2xs"
+                  ? "bg-primary text-primary-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -199,9 +281,9 @@ function TestimoniPage() {
             <button
               type="button"
               onClick={() => setViewMode("grid")}
-              className={`motion-press inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+              className={`motion-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                 viewMode === "grid"
-                  ? "bg-card text-foreground shadow-2xs"
+                  ? "bg-primary text-primary-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -217,23 +299,23 @@ function TestimoniPage() {
         <Reveal className="mt-6">
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lift">
             {/* Canvas Board Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/70 px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/75 px-4 py-3 text-xs">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <i className="fa-solid fa-hand-pointer text-primary" aria-hidden="true" />
                 <span>
                   Geser (drag) area kanvas untuk menjelajahi kartu bukti aktivasi, atau klik kartu
-                  untuk memperbesar.
+                  untuk memperbesar di Studio HD.
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
-                  {(["obsidian", "alabaster", "blueprint"] as CanvasTheme[]).map((t) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1">
+                  {(["emerald", "aurora", "blueprint", "alabaster"] as CanvasTheme[]).map((t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => setBoardTheme(t)}
-                      className={`rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-colors ${
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-medium capitalize transition-colors ${
                         boardTheme === t
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
@@ -244,7 +326,7 @@ function TestimoniPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 font-mono text-[11px] tabular-nums">
+                <div className="flex items-center gap-1 rounded-xl border border-border bg-card px-2 py-1 font-mono text-[11px] text-foreground tabular-nums">
                   <button
                     type="button"
                     onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}
@@ -267,10 +349,10 @@ function TestimoniPage() {
                 <button
                   type="button"
                   onClick={resetCanvasViewport}
-                  className="motion-press rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                  className="motion-press rounded-xl border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
                 >
                   <i className="fa-solid fa-compress mr-1" aria-hidden="true" />
-                  Reset Posisi
+                  Reset
                 </button>
               </div>
             </div>
@@ -294,6 +376,7 @@ function TestimoniPage() {
                 {records.slice(0, 8).map((item, idx) => {
                   const pos = BOARD_POSITIONS[idx % BOARD_POSITIONS.length]!;
                   const isSelected = activeRecord?.id === item.id;
+                  const isNew = justArrivedId === item.id;
                   return (
                     <div
                       key={item.id}
@@ -306,9 +389,11 @@ function TestimoniPage() {
                         type="button"
                         onClick={() => setSelectedId(item.id)}
                         className={`block w-full rounded-2xl p-1.5 text-left transition-all ${
-                          isSelected
-                            ? "ring-2 ring-primary bg-primary/10 shadow-lift"
-                            : "hover:ring-1 hover:ring-primary/50"
+                          isNew
+                            ? "animate-fade-up ring-2 ring-success bg-success/15 shadow-lift"
+                            : isSelected
+                              ? "ring-2 ring-primary bg-primary/12 shadow-lift"
+                              : "hover:ring-1 hover:ring-primary/50"
                         }`}
                       >
                         <div className="mb-1.5 flex items-center justify-between px-2 font-mono text-[11px] text-muted-foreground tabular-nums">
@@ -318,8 +403,13 @@ function TestimoniPage() {
                               aria-hidden="true"
                             />
                             <span>{item.maskedEmail}</span>
+                            {isNew && (
+                              <span className="rounded bg-success/20 px-1.5 py-0.5 text-[9px] text-success">
+                                LIVE
+                              </span>
+                            )}
                           </span>
-                          <span>{formatRelativeTime(item.activatedAt)}</span>
+                          <span>{formatRelativeTime(item.activatedAt, nowMs)}</span>
                         </div>
                         <MiniTestimonialCanvas record={item} theme={boardTheme} />
                       </button>
@@ -337,18 +427,28 @@ function TestimoniPage() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {records.map((item, idx) => {
             const isSelected = activeRecord?.id === item.id;
+            const isNew = justArrivedId === item.id;
             return (
-              <Reveal key={item.id} delay={idx * 60}>
-                <SpotlightSurface className={`p-4 sm:p-5 ${isSelected ? "border-primary" : ""}`}>
+              <Reveal key={item.id} delay={Math.min(idx * 55, 330)}>
+                <SpotlightSurface
+                  className={`p-4 sm:p-5 ${
+                    isNew ? "border-success ring-1 ring-success/40" : isSelected ? "border-primary" : ""
+                  }`}
+                >
                   <div className="mb-3 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <i className="fa-solid fa-circle-check text-success" aria-hidden="true" />
                       <span className="font-mono font-semibold text-foreground">
                         {item.maskedEmail}
                       </span>
+                      {isNew && (
+                        <span className="rounded-full bg-success/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-success">
+                          BARU MASUK
+                        </span>
+                      )}
                     </div>
                     <span className="font-mono text-muted-foreground tabular-nums">
-                      {formatRelativeTime(item.activatedAt)}
+                      {formatRelativeTime(item.activatedAt, nowMs)}
                     </span>
                   </div>
 
@@ -364,7 +464,7 @@ function TestimoniPage() {
                       }}
                       className="font-medium text-primary hover:underline"
                     >
-                      Buka di Studio Canvas
+                      Buka di Studio HD
                     </button>
                   </div>
                 </SpotlightSurface>
@@ -380,12 +480,13 @@ function TestimoniPage() {
           <div className="grid items-start gap-8 border-t border-border pt-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <SectionIndex index="STUDIO CANVAS" label="Inspektur & Unduh Kartu Bukti" />
-              <h2 className="mt-2.5 text-2xl font-semibold">Pratinjau Resolusi Tinggi</h2>
+              <h2 className="mt-3 text-2xl font-semibold">Pratinjau Sertifikat HD</h2>
               <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                Kartu di samping digambar langsung menggunakan elemen HTML5{" "}
-                <code className="font-mono text-xs text-foreground">&lt;canvas&gt;</code> seperti
-                bukti aktivasi otomatis di Telegram, lengkap dengan sensor privasi pada alamat
-                email, UID, dan nomor Order GPA.
+                Kartu sertifikat di samping digambar langsung menggunakan elemen HTML5{" "}
+                <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-primary">
+                  &lt;canvas&gt;
+                </code>{" "}
+                beresolusi 2× Retina dengan sensor privasi otomatis pada email, UID, dan Order GPA.
               </p>
 
               <dl className="mt-6 space-y-3 rounded-2xl border border-border bg-card p-5 text-xs">

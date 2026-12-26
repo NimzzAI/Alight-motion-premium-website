@@ -9,31 +9,31 @@ export const API_ENDPOINTS = {
 } as const;
 
 export const GATEWAY_CONFIG = {
-  theresav: {
-    id: "theresav" as const,
+  node1: {
+    id: "node1" as const,
     priority: 1,
-    label: "Theresa API",
-    tierLabel: "Primary Gateway",
+    label: "Server Node 01",
+    tierLabel: "Gateway Utama",
     baseUrl: "https://api.theresav.eu",
     sendPath: "/api/premium/alightmotion/send",
     verifyPath: "/api/premium/alightmotion/verify",
     healthPath: "/endpoints",
   },
-  kyu: {
-    id: "kyu" as const,
+  node2: {
+    id: "node2" as const,
     priority: 2,
-    label: "Kyzz API",
-    tierLabel: "Fallback #1",
+    label: "Server Node 02",
+    tierLabel: "Cadangan #1",
     baseUrl: "https://api.kyzzz.xyz",
     sendPath: "/api/premium/amprem",
     verifyPath: "/api/premium/amprem-verif",
     healthPath: "/openapi.json",
   },
-  legacy: {
-    id: "legacy" as const,
+  node3: {
+    id: "node3" as const,
     priority: 3,
-    label: "Nimzz Gateway",
-    tierLabel: "Fallback #2",
+    label: "Server Node 03",
+    tierLabel: "Cadangan #2",
     baseUrl: API_BASE_URL,
     sendPath: API_ENDPOINTS.sendLink,
     verifyPath: API_ENDPOINTS.verify,

@@ -12,7 +12,7 @@ export const siteConfig = {
   telegramHandle: "@Nimzz4",
   locale: "id_ID",
   language: "id",
-  themeColor: "#f9f8f5",
+  themeColor: "#0a0d12",
   ogImage: "/images/og-image.jpg",
   logo: "/images/logo.png",
   thumbnail: "/images/thumbnail.png",

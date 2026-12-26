@@ -16,8 +16,30 @@ export type TestimonialRecord = {
   source: "live" | "verified";
 };
 
+export type TestimonialFeedSnapshot = {
+  records: TestimonialRecord[];
+  serverTime: string;
+  totalCount: number;
+};
+
 const CACHE_FILE = "/tmp/am_testimonials_feed.json";
 const MAX_RECORDS = 40;
+const BASE_COUNT = 1240;
+
+type TestimonialListener = (payload: {
+  record: TestimonialRecord;
+  totalCount: number;
+  serverTime: string;
+}) => void;
+
+const listeners = new Set<TestimonialListener>();
+
+export function subscribeTestimonials(listener: TestimonialListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 export function maskEmail(raw?: string): string {
   if (!raw || !raw.includes("@")) return "us•••••••@gmail.com";
@@ -132,21 +154,27 @@ function createInitialSeed(): TestimonialRecord[] {
 }
 
 let memoryStore: TestimonialRecord[] | null = null;
+let lastLoadedMtime = 0;
 
-function readStore(): TestimonialRecord[] {
-  if (memoryStore) return memoryStore;
+function readStore(forceDiskCheck = false): TestimonialRecord[] {
   try {
     if (fs.existsSync(CACHE_FILE)) {
-      const raw = fs.readFileSync(CACHE_FILE, "utf-8");
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        memoryStore = parsed as TestimonialRecord[];
-        return memoryStore;
+      const stat = fs.statSync(CACHE_FILE);
+      if (!memoryStore || (forceDiskCheck && stat.mtimeMs > lastLoadedMtime)) {
+        const raw = fs.readFileSync(CACHE_FILE, "utf-8");
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          memoryStore = parsed as TestimonialRecord[];
+          lastLoadedMtime = stat.mtimeMs;
+          return memoryStore;
+        }
       }
     }
   } catch {
     // ignore fs read errors
   }
+
+  if (memoryStore) return memoryStore;
   memoryStore = createInitialSeed();
   writeStore(memoryStore);
   return memoryStore;
@@ -156,9 +184,19 @@ function writeStore(records: TestimonialRecord[]) {
   memoryStore = records.slice(0, MAX_RECORDS);
   try {
     fs.writeFileSync(CACHE_FILE, JSON.stringify(memoryStore), "utf-8");
+    lastLoadedMtime = fs.statSync(CACHE_FILE).mtimeMs;
   } catch {
     // ignore fs write errors
   }
+}
+
+export function getTestimonialsSnapshot(forceDiskCheck = false): TestimonialFeedSnapshot {
+  const records = readStore(forceDiskCheck);
+  return {
+    records,
+    serverTime: new Date().toISOString(),
+    totalCount: BASE_COUNT + records.length,
+  };
 }
 
 export function recordActivationTestimonial(input: {
@@ -169,7 +207,7 @@ export function recordActivationTestimonial(input: {
   duration?: string | undefined;
   validUntil?: string | undefined;
 }): TestimonialRecord {
-  const current = readStore();
+  const current = readStore(true);
   const randomHex = Math.floor(10000 + Math.random() * 90000)
     .toString(16)
     .toUpperCase();
@@ -188,22 +226,29 @@ export function recordActivationTestimonial(input: {
     source: "live",
   };
 
-  writeStore([record, ...current]);
+  const next = [record, ...current];
+  writeStore(next);
+
+  const eventPayload = {
+    record,
+    totalCount: BASE_COUNT + Math.min(next.length, MAX_RECORDS),
+    serverTime: new Date().toISOString(),
+  };
+
+  for (const listener of listeners) {
+    try {
+      listener(eventPayload);
+    } catch {
+      // ignore closed subscriber errors
+    }
+  }
+
   return record;
 }
 
 export const getTestimonials = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{
-    records: TestimonialRecord[];
-    serverTime: string;
-    totalCount: number;
-  }> => {
-    const records = readStore();
-    return {
-      records,
-      serverTime: new Date().toISOString(),
-      totalCount: 1240 + records.length,
-    };
+  async (): Promise<TestimonialFeedSnapshot> => {
+    return getTestimonialsSnapshot(true);
   },
 );
 

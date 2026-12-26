@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { Reveal, SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { CornerBrackets } from "@/components/site/StudioDecor";
 import { buildPageSeo, siteConfig } from "@/config/site";
 
@@ -102,40 +102,41 @@ function KontribusiPage() {
         </div>
       </div>
 
-      <div className="animate-fade-up stagger-2 mt-8">
+      <Reveal delay={80} className="mt-8">
         <div className="mb-4">
           <p className="font-mono text-xs text-muted-foreground">JEJARING RESMI</p>
           <h2 className="mt-1 text-xl font-semibold text-foreground">Terhubung dengan Nimzz</h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {socialLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group block"
-            >
-              <SpotlightSurface className="flex h-full flex-col justify-between p-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
-                    <i className={`${link.icon} text-lg`} aria-hidden="true" />
+          {socialLinks.map((link, idx) => (
+            <Reveal key={link.label} delay={idx * 70}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block h-full"
+              >
+                <SpotlightSurface className="flex h-full flex-col justify-between p-5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                      <i className={`${link.icon} text-lg`} aria-hidden="true" />
+                    </div>
+                    <i
+                      className="fa-solid fa-arrow-up-right-from-square text-xs text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <i
-                    className="fa-solid fa-arrow-up-right-from-square text-xs text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-5">
-                  <p className="text-sm font-semibold text-foreground">{link.label}</p>
-                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">{link.handle}</p>
-                </div>
-              </SpotlightSurface>
-            </a>
+                  <div className="mt-5">
+                    <p className="text-sm font-semibold text-foreground">{link.label}</p>
+                    <p className="mt-0.5 font-mono text-xs text-muted-foreground">{link.handle}</p>
+                  </div>
+                </SpotlightSurface>
+              </a>
+            </Reveal>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -69,19 +69,19 @@ Dirancang dan dikelola secara independen oleh **[Nimzz](https://github.com/Nimzz
 
 ## 2. Fitur & Pembaruan Unggulan
 
-- **Motion-Graphics Studio UI & Dekorasi SVG Vektor**  
-  Tampilan antarmuka terinspirasi langsung dari ruang kerja *motion design*: latar kurva *cubic-bezier*, *keyframe diamond nodes*, *timeline ruler divider*, *corner registration brackets*, bingkai editor Alight Motion pada hero stage, serta dukungan penuh **Light & Dark Mode** dengan *zero-flash persistence*.
-- **Konsol Aktivasi Terpandu 5 Tahap (`/aktivasi`)**  
+- **Obsidian Emerald Studio UI & Smooth Animations**  
+  Default *Dark Mode* berkontras tinggi (**Obsidian Carbon** + **Electric Emerald** + **Cyan Signal** dengan opsi *Light Mode*), lengkap dengan *top scroll-progress bar*, animasi *scroll-reveal* 60fps di seluruh halaman, kurva *cubic-bezier*, *keyframe diamond nodes*, dan bingkai editor Alight Motion pada hero stage.
+- **Konsol Aktivasi Terpandu 5 Tahap & Layar Sukses VIP (`/aktivasi`)**  
   Alur modular yang terstruktur rapi dari input email hingga verifikasi lisensi Pro, lengkap dengan:
   - *Quick-fill domain chips* (`@gmail.com`, `@outlook.com`, `@yahoo.com`) untuk mempercepat input di perangkat mobile.
   - Deteksi format URL Magic Link secara *real-time* sebelum tombol verifikasi ditekan.
-  - *Countdown timer* masa aktif tautan 5 menit, *auto-save state* (`localStorage`), propagasi `orderId` otomatis, dan indikator gateway yang memproses permintaan.
-- **Telemetri Multi-Gateway Real-Time (`/status` & `/sistem`)**  
-  Diagram topologi SVG interaktif yang memantau status *online/siaga/offline* dan latensi (`ms`) ketiga server (Theresa API, Kyzz API, Nimzz Gateway) secara paralel.
-- **Live HTML5 Canvas Testimoni (`/testimoni`)**  
-  Papan kanvas interaktif (*drag & zoom spatial board* serta *gallery grid*) yang merender kartu bukti aktivasi beresolusi tinggi via `<canvas>` HTML5 dalam 3 tema (*Obsidian Dark*, *Studio Light*, *Cobalt Blueprint*), lengkap dengan mode sensor blok penuh dan unduh `.png`.
-- **Asisten Streaming Nimzz AI (`/api/nimzz-ai`)**  
-  Asisten panduan percakapan berbasis *Server-Sent Events (SSE)* yang membantu pemula mencari email di folder Spam dan menyalin URL Magic Link, dilindungi *rate limiter* berbasis IP serta filter keamanan *anti-jailbreak*.
+  - *Countdown timer* masa aktif tautan 5 menit, *auto-save state* (`localStorage`), propagasi `orderId` otomatis, serta layar **Aktivasi Premium Berhasil** berdekorasi SVG confetti, kartu salin instan, dan sertifikat Canvas HD.
+- **Telemetri Multi-Node Real-Time (`/status` & `/sistem`)**  
+  Diagram topologi SVG interaktif yang memantau status *aktif/siaga/offline* dan latensi (`ms`) seluruh node server secara paralel tanpa membocorkan nama vendor upstream ke antarmuka publik.
+- **Live SSE Real-Time HTML5 Canvas Testimoni (`/testimoni` & `/api/testimonials-stream`)**  
+  Streaming *Server-Sent Events (SSE)* real-time sehingga aktivasi baru langsung muncul seketika di papan kanvas interaktif (*drag & zoom board* dan *gallery grid*), dirender beresolusi 2× HD (`2160×1240`) dalam 4 tema (*Emerald Obsidian*, *Midnight Aurora*, *Cobalt Blueprint*, *Studio Light*) lengkap dengan sensor privasi otomatis & unduh `.png`.
+- **Nimzz AI Studio Copilot (`/api/nimzz-ai`)**  
+  Asisten percakapan *streaming SSE* berdesain studio dengan *orbital AI core SVG*, *markdown* terformat (langkah bernomor, teks tebal, tombol navigasi langsung ke halaman), *typing waveform* animatif, tombol salin jawaban, *expand/compact mode*, dan tombol *Stop Generating*.
 - **Proteksi Privasi & Sensor PII Otomatis**  
   Seluruh field sensitif (`token`, `secret`, `apikey`, `refresh`, `idToken`, dll.) diblokir di sisi server sebelum mencapai klien, dan data publik pada kanvas testimoni disensor otomatis (`ri••••••99@gmail.com`, `GPA.3389-••••-••••-7741`, `mP9x••••••••••8cA1`).
 
@@ -102,6 +102,7 @@ Dirancang dan dikelola secara independen oleh **[Nimzz](https://github.com/Nimzz
 | `/donasi` | [`src/routes/donasi.tsx`](src/routes/donasi.tsx) | Dukungan sukarela pemeliharaan server & kuota API via QRIS dengan unggah bukti transfer ke Telegram. |
 | `/kontribusi` | [`src/routes/kontribusi.tsx`](src/routes/kontribusi.tsx) | Profil pengembang (**Nimzz**) beserta tautan resmi komunitas. |
 | `/api/nimzz-ai` | [`src/routes/api/nimzz-ai.ts`](src/routes/api/nimzz-ai.ts) | Endpoint POST *streaming* untuk asisten Nimzz AI. |
+| `/api/testimonials-stream` | [`src/routes/api/testimonials-stream.ts`](src/routes/api/testimonials-stream.ts) | Endpoint GET *Server-Sent Events (SSE)* untuk stream testimoni real-time. |
 
 ---
 

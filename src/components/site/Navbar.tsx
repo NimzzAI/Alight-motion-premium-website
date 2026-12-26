@@ -17,7 +17,7 @@ const navItems = [
 const THEME_STORAGE_KEY = "amp-studio-theme";
 
 function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));

@@ -71,7 +71,7 @@ const problems: {
   {
     title: "API Offline",
     icon: "fa-solid fa-plug-circle-xmark",
-    meaning: "Artinya seluruh 3 gateway API (Theresa, Kyzz, Nimzz) sedang tidak dapat dihubungi.",
+    meaning: "Artinya seluruh node server aktivasi sedang tidak dapat dihubungi.",
     steps: [
       "Periksa koneksi internet.",
       "Tekan tombol Refresh Status.",

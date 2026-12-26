@@ -129,7 +129,7 @@ export function Footer() {
           </p>
           <p className="flex items-center gap-2 font-mono tabular-nums">
             <i className="fa-solid fa-shuffle text-primary" aria-hidden="true" />
-            <span>3-Tier Failover · Theresa / Kyzz / Nimzz</span>
+            <span>Multi-Node Auto-Failover · Zero Password</span>
           </p>
         </div>
       </div>

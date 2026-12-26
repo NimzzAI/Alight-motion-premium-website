@@ -125,11 +125,7 @@ export function ActivationFlow() {
         if (result.data?.orderId) setOrderId(result.data.orderId);
         setLinkSentAt(Date.now());
         setNowTick(Date.now());
-        toast.success(
-          result.providerLabel
-            ? `Magic Link terkirim via ${result.providerLabel}.`
-            : "Magic Link berhasil dikirim.",
-        );
+        toast.success("Magic Link berhasil dikirim ke email kamu.");
         goToStep(3);
       }
     },
@@ -217,12 +213,6 @@ export function ActivationFlow() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {sendResult?.providerLabel && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-                <span>{sendResult.providerLabel}</span>
-              </span>
-            )}
             {emailValid && (
               <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground tabular-nums">
                 <i className="fa-regular fa-envelope mr-1.5 text-primary" aria-hidden="true" />
@@ -308,9 +298,8 @@ export function ActivationFlow() {
         {step === 2 && (
           <div className="relative z-10 mt-6 space-y-5">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Tekan tombol Kirim Link. Sistem akan mengirim tautan melalui{" "}
-              <strong className="font-medium text-foreground">Theresa API</strong> dan otomatis
-              beralih ke cadangan jika server utama sedang sibuk.
+              Tekan tombol Kirim Link. Sistem akan memproses permintaan melalui server tercepat
+              secara otomatis dan mengirimkan tautan verifikasi ke email kamu.
             </p>
 
             <SignalPipeline compact />
@@ -368,9 +357,7 @@ export function ActivationFlow() {
           <div className="relative z-10 mt-6 space-y-5">
             {sendResult?.ok && (
               <Notice tone="success">
-                Link berhasil dikirim
-                {sendResult.providerLabel ? ` melalui ${sendResult.providerLabel}` : ""}. Sekarang
-                buka inbox atau folder Spam email kamu.
+                Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.
               </Notice>
             )}
 

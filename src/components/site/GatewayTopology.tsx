@@ -2,7 +2,7 @@ import { CornerBrackets } from "@/components/site/StudioDecor";
 import { GATEWAY_CONFIG, type GatewayId } from "@/config/api";
 import { useApiHealth } from "@/hooks/use-api-status";
 
-const ORDER: GatewayId[] = ["theresav", "kyu", "legacy"];
+const ORDER: GatewayId[] = ["node1", "node2", "node3"];
 
 export function GatewayTopology({ compact = false }: { compact?: boolean }) {
   const { data, isPending } = useApiHealth();
@@ -16,7 +16,7 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
       label: live?.label ?? fallbackCfg.label,
       tierLabel: live?.tierLabel ?? fallbackCfg.tierLabel,
       online: live?.online ?? false,
-      configured: live?.configured ?? id === "legacy",
+      configured: live?.configured ?? id === "node3",
       latencyMs: live?.latencyMs,
       note: live?.note,
     };
@@ -26,11 +26,11 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
-      <CornerBrackets className="text-primary/25" />
+      <CornerBrackets className="text-primary/30" />
 
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-primary/12 text-primary">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <circle cx="4" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.5" />
               <circle cx="16" cy="4.5" r="2.2" stroke="currentColor" strokeWidth="1.5" />
@@ -45,15 +45,15 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
           </span>
           <div>
             <p className="font-mono text-[11px] font-semibold tracking-wide text-primary uppercase">
-              3-Tier Auto-Failover Routing
+              Multi-Node Auto-Failover
             </p>
             <h3 className="text-sm font-semibold text-foreground sm:text-base">
-              Arsitektur Multi-Gateway Aktivasi
+              Infrastruktur Server Aktivasi
             </h3>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-muted-foreground tabular-nums">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground tabular-nums">
           <span
             className={`h-2 w-2 rounded-full ${
               isPending ? "bg-warning" : data?.online ? "bg-success" : "bg-destructive"
@@ -61,10 +61,10 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
           />
           <span>
             {isPending
-              ? "Memindai 3 server..."
-              : data?.activeGateway
-                ? `Aktif: ${data.activeGateway}`
-                : "Semua Gateway Offline"}
+              ? "Memindai 3 node..."
+              : data?.online
+                ? "Sistem Aktif & Siaga"
+                : "Semua Node Offline"}
           </span>
         </span>
       </div>
@@ -95,7 +95,7 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
             />
             <path
               d="M380 24 H 634 V 46"
-              stroke="var(--emerald-signal)"
+              stroke="var(--cyan-signal)"
               strokeWidth="1.5"
               strokeDasharray="6 8"
               className="animate-dash-flow"
@@ -116,10 +116,10 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
         </div>
       )}
 
-      {/* 3 Gateway Cards */}
+      {/* 3 Server Node Cards */}
       <ol
         className={`relative z-10 grid gap-3 ${compact ? "mt-4 sm:grid-cols-3" : "mt-4 md:mt-0 md:grid-cols-3"}`}
-        aria-label="Urutan prioritas gateway API"
+        aria-label="Urutan prioritas node server"
       >
         {gateways.map((gw) => {
           const isActive = activeId === gw.id && gw.online;
@@ -128,8 +128,8 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
               key={gw.id}
               className={`relative rounded-xl border p-4 transition-colors ${
                 isActive
-                  ? "border-primary/45 bg-primary/[0.04]"
-                  : "border-border bg-surface/55"
+                  ? "border-primary/45 bg-primary/[0.06]"
+                  : "border-border bg-surface/65"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -146,10 +146,10 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
                     isPending
                       ? "bg-muted text-muted-foreground"
                       : gw.online
-                        ? "bg-success/12 text-success"
+                        ? "bg-success/15 text-success"
                         : !gw.configured
                           ? "bg-warning/15 text-warning-foreground"
-                          : "bg-destructive/12 text-destructive"
+                          : "bg-destructive/15 text-destructive"
                   }`}
                 >
                   <span
@@ -168,10 +168,10 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
                       ? "Cek"
                       : gw.online
                         ? isActive
-                          ? "Utama"
+                          ? "Aktif"
                           : "Siaga"
                         : !gw.configured
-                          ? "Env Key"
+                          ? "Siaga"
                           : "Offline"}
                   </span>
                 </span>
@@ -198,10 +198,8 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
         <p className="relative z-10 mt-4 flex items-center gap-2 text-xs text-muted-foreground">
           <i className="fa-solid fa-shuffle text-primary" aria-hidden="true" />
           <span>
-            Permintaan selalu dimulai dari <strong className="text-foreground">Theresa API</strong>.
-            Jika sedang penuh atau gangguan, sistem otomatis beralih ke{" "}
-            <strong className="text-foreground">Kyzz API</strong> lalu{" "}
-            <strong className="text-foreground">Nimzz Gateway</strong> tanpa perlu ulang dari awal.
+            Sistem secara otomatis memilih node tercepat dan berpindah ke server cadangan apabila
+            node utama sedang sibuk, tanpa kamu perlu mengulang dari awal.
           </span>
         </p>
       )}

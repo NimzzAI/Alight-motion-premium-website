@@ -10,6 +10,54 @@ import {
 
 import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 
+/**
+ * Smooth 60fps GPU-composited top scroll progress bar across every page.
+ */
+export function ScrollProgressBar() {
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const update = () => {
+      rafId = null;
+      const el = barRef.current;
+      if (!el) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
+      aria-hidden="true"
+    >
+      <div
+        ref={barRef}
+        className="h-full w-full origin-left bg-gradient-to-r from-primary via-emerald-signal to-cyan-signal transition-opacity duration-300"
+        style={{ transform: "scaleX(0)" }}
+      />
+    </div>
+  );
+}
+
 interface RevealProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   delay?: number;
@@ -45,8 +93,8 @@ export function Reveal({
         }
       },
       {
-        threshold: 0.08,
-        rootMargin: "0px 0px -28px 0px",
+        threshold: 0.06,
+        rootMargin: "0px 0px -24px 0px",
       },
     );
 
@@ -173,8 +221,8 @@ const defaultNodes: PipelineNode[] = [
   },
   {
     icon: "fa-solid fa-shuffle",
-    title: "3-Tier Failover",
-    subtitle: "Theresa → Kyzz → Nimzz",
+    title: "Auto-Failover",
+    subtitle: "Routing 3 node server",
   },
   {
     icon: "fa-solid fa-paper-plane",
