@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
+
 interface RevealProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   delay?: number;
@@ -43,8 +45,8 @@ export function Reveal({
         }
       },
       {
-        threshold: 0.1,
-        rootMargin: "0px 0px -32px 0px",
+        threshold: 0.08,
+        rootMargin: "0px 0px -28px 0px",
       },
     );
 
@@ -128,11 +130,14 @@ export function SectionIndex({
 }: {
   index: string;
   label: string;
-  detail?: string;
+  detail?: string | undefined;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <span className="font-mono font-semibold text-primary tabular-nums">{index}</span>
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground shadow-2xs">
+      <KeyframeDiamondIcon className="h-3 w-3 text-primary" />
+      <span className="font-mono text-[11px] font-semibold tracking-wide text-primary tabular-nums">
+        {index}
+      </span>
       <span aria-hidden="true" className="text-border">
         ·
       </span>
@@ -142,7 +147,7 @@ export function SectionIndex({
           <span aria-hidden="true" className="text-border">
             ·
           </span>
-          <span>{detail}</span>
+          <span className="text-[11px]">{detail}</span>
         </>
       )}
     </div>
@@ -158,23 +163,23 @@ type PipelineNode = {
 const defaultNodes: PipelineNode[] = [
   {
     icon: "fa-solid fa-envelope",
-    title: "Email",
-    subtitle: "Masukkan email aktif",
+    title: "Email Aktif",
+    subtitle: "Input alamat Gmail",
   },
   {
-    icon: "fa-solid fa-globe",
-    title: "Website",
-    subtitle: "Teruskan permintaan",
+    icon: "fa-solid fa-shield-halved",
+    title: "SSR Redactor",
+    subtitle: "Filter PII & CSRF",
   },
   {
-    icon: "fa-solid fa-server",
-    title: "API",
-    subtitle: "Proses verifikasi",
+    icon: "fa-solid fa-shuffle",
+    title: "3-Tier Failover",
+    subtitle: "Theresa → Kyzz → Nimzz",
   },
   {
     icon: "fa-solid fa-paper-plane",
-    title: "Email Dikirim",
-    subtitle: "Link masuk ke Inbox/Spam",
+    title: "Magic Link",
+    subtitle: "Masuk Inbox / Spam",
   },
 ];
 
@@ -187,17 +192,19 @@ export function SignalPipeline({
 }) {
   return (
     <div
-      className={`rounded-xl border border-border bg-surface/70 ${compact ? "p-4" : "p-5 sm:p-6"}`}
+      className={`bg-studio-dots relative overflow-hidden rounded-xl border border-border bg-surface/80 ${
+        compact ? "p-4" : "p-5 sm:p-6"
+      }`}
       aria-label="Alur pengiriman link aktivasi"
     >
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-4">
         {nodes.map((node, idx) => (
           <div
             key={node.title}
             className="relative flex items-center gap-3 sm:flex-col sm:items-start"
           >
             <div className="flex w-full items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-primary shadow-2xs transition-transform duration-300 hover:scale-105">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary shadow-2xs transition-transform duration-300 hover:scale-105">
                 <i className={`${node.icon} text-sm`} aria-hidden="true" />
               </div>
               {idx < nodes.length - 1 && (

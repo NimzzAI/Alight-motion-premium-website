@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DonationForm } from "@/components/site/DonationForm";
-import { SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { PageHeader } from "@/components/site/PageHeader";
+import { CornerBrackets } from "@/components/site/StudioDecor";
 import { Button } from "@/components/ui/button";
 import { buildPageSeo } from "@/config/site";
 
@@ -20,45 +22,43 @@ export const Route = createFileRoute("/donasi")({
 
 function DonasiPage() {
   return (
-    <section className="container-page pt-10 pb-16 sm:pt-14">
-      <div className="animate-fade-up border-b border-border pb-6">
-        <SectionIndex
-          index="DUKUNGAN KOMUNITAS"
-          label="Kontribusi Sukarela Pemeliharaan Server"
-          detail="QRIS"
-        />
-        <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Dukung Keberlanjutan Layanan</h1>
-        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Layanan ini disediakan secara gratis dan dikelola mandiri di waktu luang. Jika kamu merasa
-          terbantu dan ingin memberikan apresiasi sukarela untuk pemeliharaan server, kamu dapat
-          memindai kode QRIS di bawah ini.
-        </p>
-      </div>
+    <section className="container-page pt-8 pb-16 sm:pt-12">
+      <PageHeader
+        index="DUKUNGAN KOMUNITAS"
+        label="Kontribusi Sukarela Pemeliharaan Server"
+        detail="QRIS"
+        title="Dukung Keberlanjutan Layanan"
+        description="Layanan ini disediakan secara gratis dan dikelola mandiri di waktu luang. Jika kamu merasa terbantu dan ingin memberikan apresiasi sukarela untuk pemeliharaan server & kuota API, kamu dapat memindai kode QRIS di bawah ini."
+      />
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
         <div className="animate-fade-up stagger-1 lg:col-span-5">
-          <SpotlightSurface className="p-6" interactive={false}>
-            <div className="flex items-center justify-between border-b border-border pb-4">
+          <SpotlightSurface className="relative p-6" interactive={false}>
+            <CornerBrackets className="text-primary/20" />
+
+            <div className="relative z-10 flex items-center justify-between border-b border-border pb-4">
               <div>
                 <p className="font-mono text-xs text-muted-foreground">METODE PEMBAYARAN</p>
                 <h2 className="mt-1 text-lg font-semibold text-foreground">
                   Pindai Kode QRIS Resmi
                 </h2>
               </div>
-              <i className="fa-solid fa-qrcode text-lg text-primary" aria-hidden="true" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                <i className="fa-solid fa-qrcode text-base" aria-hidden="true" />
+              </div>
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-lg border border-border bg-surface p-3">
+            <div className="relative z-10 mt-5 overflow-hidden rounded-xl border border-border bg-surface p-3">
               <img
                 src="/qris.jpg"
                 alt="QRIS Nimzz Store — pindai untuk donasi"
                 referrerPolicy="no-referrer"
-                className="w-full rounded object-contain"
+                className="w-full rounded-lg object-contain"
               />
             </div>
 
-            <a href="/qris.jpg" download="qris-nimzz.jpg" className="mt-4 block">
-              <Button variant="outline" className="motion-press w-full gap-2">
+            <a href="/qris.jpg" download="qris-nimzz.jpg" className="relative z-10 mt-4 block">
+              <Button variant="outline" className="motion-press w-full gap-2 rounded-xl">
                 <i className="fa-solid fa-download text-xs" aria-hidden="true" />
                 <span>Unduh Gambar QRIS</span>
               </Button>

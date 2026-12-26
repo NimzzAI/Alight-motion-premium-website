@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { CornerBrackets } from "@/components/site/StudioDecor";
 import { buildPageSeo, siteConfig } from "@/config/site";
 
 const description =
@@ -45,8 +46,8 @@ export const Route = createFileRoute("/kontribusi")({
 
 function KontribusiPage() {
   return (
-    <section className="container-page pt-10 pb-16 sm:pt-14">
-      <div className="animate-fade-up overflow-hidden rounded-xl border border-border bg-card shadow-soft">
+    <section className="container-page pt-8 pb-16 sm:pt-12">
+      <div className="animate-fade-up relative overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
         <div className="relative h-48 w-full overflow-hidden bg-surface sm:h-64">
           <img
             src="/banner.jpg"
@@ -54,15 +55,16 @@ function KontribusiPage() {
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
-          <div className="absolute right-6 bottom-4 hidden font-mono text-xs text-white/80 sm:block">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+          <CornerBrackets className="text-white/55" />
+          <div className="absolute right-6 bottom-4 hidden rounded-full border border-white/20 bg-black/40 px-3 py-1 font-mono text-[11px] text-white/90 backdrop-blur-xs sm:block">
             PENGEMBANG &amp; PENGELOLA UTAMA
           </div>
         </div>
 
         <div className="px-6 pb-8 sm:px-10 sm:pb-10">
           <div className="relative -mt-14 flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="relative h-28 w-28 overflow-hidden rounded-xl border-4 border-card bg-surface shadow-md">
+            <div className="relative h-28 w-28 overflow-hidden rounded-2xl border-4 border-card bg-surface shadow-lift">
               <img
                 src="/avatar.jpg"
                 alt="Avatar Nimzz"
@@ -74,25 +76,27 @@ function KontribusiPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 text-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-foreground">
                 <i className="fa-solid fa-code text-primary" aria-hidden="true" />
                 Founder &amp; Developer
               </span>
-              <span aria-hidden="true">·</span>
-              <span>Inisiatif Komunitas</span>
-              <span aria-hidden="true">·</span>
-              <span>100% Gratis</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1">
+                Inisiatif Komunitas
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-success">
+                100% Gratis
+              </span>
             </div>
           </div>
 
           <div className="mt-6 max-w-2xl">
             <SectionIndex index="PROFIL KREATOR" label="Pembuat & Pengelola Layanan" />
-            <h1 className="mt-2 text-3xl font-bold text-foreground sm:text-4xl">Nimzz</h1>
+            <h1 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Nimzz</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               Terima kasih telah menggunakan {siteConfig.siteName}. Seluruh infrastruktur halaman
-              ini — mulai dari alur aktivasi terpandu, dokumentasi pemula, hingga integrasi asisten
-              Nimzz AI — dirancang dan dirawat secara independen oleh {siteConfig.author} untuk
-              mempermudah komunitas kreator.
+              ini — mulai dari alur aktivasi terpandu 3-tier failover, dokumentasi pemula, papan
+              canvas testimoni, hingga asisten Nimzz AI — dirancang dan dirawat secara independen
+              oleh {siteConfig.author} untuk mempermudah komunitas kreator.
             </p>
           </div>
         </div>
@@ -115,7 +119,7 @@ function KontribusiPage() {
             >
               <SpotlightSurface className="flex h-full flex-col justify-between p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
                     <i className={`${link.icon} text-lg`} aria-hidden="true" />
                   </div>
                   <i

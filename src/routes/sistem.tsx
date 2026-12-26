@@ -1,16 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { Disclaimer } from "@/components/site/Disclaimer";
-import {
-  Reveal,
-  SectionIndex,
-  SignalPipeline,
-  SpotlightSurface,
-} from "@/components/site/MotionPrimitives";
+import { GatewayTopology } from "@/components/site/GatewayTopology";
+import { Reveal, SignalPipeline, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { PageHeader } from "@/components/site/PageHeader";
+import { Button } from "@/components/ui/button";
 import { buildPageSeo } from "@/config/site";
 
 const description =
-  "Arsitektur dan keamanan sistem Alight Motion Premium Creator: mekanisme jembatan API server-side tanpa menyimpan kredensial atau token pengguna.";
+  "Arsitektur dan keamanan sistem Alight Motion Premium Creator: failover otomatis 3 server (Theresa API, Kyzz API, Nimzz Gateway) tanpa menyimpan kredensial atau token pengguna.";
 
 export const Route = createFileRoute("/sistem")({
   head: () =>
@@ -25,57 +23,67 @@ export const Route = createFileRoute("/sistem")({
 const principles = [
   {
     num: "01",
-    icon: "fa-solid fa-lock",
-    title: "Tanpa Token & Data Internal",
-    desc: "Website tidak pernah menampilkan token, secret, atau data internal.",
+    icon: "fa-solid fa-shuffle",
+    title: "Failover Otomatis 3 Tier",
+    desc: "Permintaan aktivasi diproses melalui Theresa API sebagai gateway utama, lalu otomatis dialihkan ke Kyzz API dan Nimzz Gateway bila server sebelumnya sibuk atau gangguan.",
   },
   {
     num: "02",
-    icon: "fa-solid fa-shield-halved",
-    title: "Tanpa Password Akun",
-    desc: "Website tidak meminta password akun kamu.",
+    icon: "fa-solid fa-lock",
+    title: "Isolasi API Key Server-Side",
+    desc: "Seluruh kunci API disimpan di environment server (SSR). Browser pengguna tidak pernah menerima token, API key, atau data kredensial internal.",
   },
   {
     num: "03",
-    icon: "fa-solid fa-plug-circle-bolt",
-    title: "Bergantung Status API",
-    desc: "Jika API sedang offline, seluruh proses aktivasi ikut tidak tersedia.",
+    icon: "fa-solid fa-shield-halved",
+    title: "Tanpa Password & Sensor PII",
+    desc: "Website tidak pernah meminta kata sandi akun kamu. Data testimoni yang ditampilkan publik disensor otomatis pada email, UID, dan Order ID.",
   },
   {
     num: "04",
     icon: "fa-solid fa-clock-rotate-left",
-    title: "Layanan Email Pihak Ketiga",
-    desc: "Kecepatan email masuk bergantung pada layanan email pihak ketiga.",
+    title: "Transparansi Pihak Ketiga",
+    desc: "Kecepatan masuknya email Magic Link bergantung pada layanan pengiriman email pihak ketiga dan filter folder Spam Gmail.",
   },
 ];
 
 function SistemPage() {
   return (
     <>
-      <section className="container-page pt-10 pb-6 sm:pt-14">
-        <div className="animate-fade-up border-b border-border pb-6">
-          <SectionIndex index="SISTEM" label="Cara Kerja Website" />
-          <h1 className="mt-2.5 text-3xl font-semibold sm:text-4xl">Tentang Sistem</h1>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Website ini hanya bagian tampilan. Semua proses pengiriman email dan verifikasi
-            dilakukan oleh API yang sudah tersedia. Website tidak menyimpan atau menampilkan
-            credential apa pun.
-          </p>
-        </div>
+      <section className="container-page pt-8 pb-6 sm:pt-12">
+        <PageHeader
+          index="SISTEM"
+          label="Arsitektur & Keamanan"
+          detail="SSR + 3-Tier Failover"
+          title="Tentang Sistem"
+          description="Website ini bekerja sebagai antarmuka SSR terisolasi dengan routing failover 3 gateway otomatis. Seluruh permintaan ke API eksternal dan penyaringan data sensitif berjalan sepenuhnya di sisi server."
+          actions={
+            <Button asChild variant="outline" className="motion-press gap-2 rounded-xl">
+              <Link to="/status">
+                <i className="fa-solid fa-server text-xs text-primary" aria-hidden="true" />
+                <span>Cek Status Server</span>
+              </Link>
+            </Button>
+          }
+        />
 
         <Reveal className="mt-8">
+          <GatewayTopology />
+        </Reveal>
+
+        <Reveal delay={80} className="mt-6">
           <SignalPipeline />
         </Reveal>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {principles.map((p, idx) => (
-            <Reveal key={p.num} delay={idx * 80}>
+            <Reveal key={p.num} delay={idx * 75}>
               <SpotlightSurface className="h-full p-6">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-primary tabular-nums">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 font-mono text-xs font-semibold text-primary tabular-nums">
                     {p.num}
                   </span>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-primary">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-primary">
                     <i className={`${p.icon} text-xs`} aria-hidden="true" />
                   </div>
                 </div>

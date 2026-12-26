@@ -5,6 +5,8 @@ import { useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 
 import { Reveal, SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { PageHeader } from "@/components/site/PageHeader";
+import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 import {
   MiniTestimonialCanvas,
   TestimonialCanvasStudio,
@@ -126,51 +128,43 @@ function TestimoniPage() {
   }
 
   return (
-    <section className="container-page pt-10 pb-16 sm:pt-14">
-      {/* Header */}
-      <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <SectionIndex
-            index="LIVE CANVAS"
-            label="Bukti Aktivasi Real-Time"
-            detail="Sensor Privasi Otomatis"
-          />
-          <h1 className="mt-2.5 text-3xl font-semibold sm:text-4xl">Canvas Testimoni Aktivasi</h1>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Setiap aktivasi Alight Motion Pro yang berhasil diverifikasi otomatis digambarkan ke
-            dalam kartu HTML5 Canvas secara real-time. Seluruh data sensitif pengguna seperti alamat
-            email, UID, dan nomor Order GPA disensor otomatis demi menjaga privasi.
-          </p>
-        </div>
+    <section className="container-page pt-8 pb-16 sm:pt-12">
+      <PageHeader
+        index="LIVE CANVAS"
+        label="Bukti Aktivasi Real-Time"
+        detail="Sensor Privasi Otomatis"
+        title="Canvas Testimoni Aktivasi"
+        description="Setiap aktivasi Alight Motion Pro yang berhasil diverifikasi otomatis digambarkan ke dalam kartu HTML5 Canvas secara real-time. Seluruh data sensitif pengguna seperti alamat email, UID, dan nomor Order GPA disensor otomatis demi menjaga privasi."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => simulateMutation.mutate()}
+              disabled={simulateMutation.isPending}
+              className="motion-press gap-2 rounded-xl"
+            >
+              <i
+                className={
+                  simulateMutation.isPending
+                    ? "fa-solid fa-spinner fa-spin text-xs"
+                    : "fa-solid fa-bolt text-xs text-primary"
+                }
+                aria-hidden="true"
+              />
+              <span>Simulasikan Aktivasi Masuk</span>
+            </Button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => simulateMutation.mutate()}
-            disabled={simulateMutation.isPending}
-            className="motion-press gap-2"
-          >
-            <i
-              className={
-                simulateMutation.isPending
-                  ? "fa-solid fa-spinner fa-spin text-xs"
-                  : "fa-solid fa-bolt text-xs text-primary"
-              }
-              aria-hidden="true"
-            />
-            <span>Simulasikan Aktivasi Masuk</span>
-          </Button>
-
-          <Button asChild size="sm" className="motion-press gap-2">
-            <Link to="/aktivasi">
-              <i className="fa-solid fa-key text-xs" aria-hidden="true" />
-              <span>Aktivasi Akun Kamu</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
+            <Button asChild size="sm" className="motion-press gap-2 rounded-xl">
+              <Link to="/aktivasi">
+                <KeyframeDiamondIcon className="h-3.5 w-3.5" />
+                <span>Aktivasi Akun Kamu</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* Live Telemetry Bar */}
       <Reveal className="mt-6">

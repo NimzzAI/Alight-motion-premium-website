@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -61,8 +62,8 @@ export function WelcomeModal() {
         if (!next) dismiss();
       }}
     >
-      <DialogContent className="max-w-md gap-0 overflow-hidden rounded-xl border border-border p-0">
-        <div className="relative h-40 w-full bg-surface">
+      <DialogContent className="max-w-md gap-0 overflow-hidden rounded-2xl border border-border p-0 shadow-lift">
+        <div className="relative h-44 w-full bg-surface">
           <img
             src={siteConfig.thumbnail}
             alt="Ilustrasi Alight Motion Premium Creator"
@@ -71,7 +72,7 @@ export function WelcomeModal() {
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-4 left-6 flex items-center gap-3">
             <img
               src={siteConfig.logo}
@@ -79,10 +80,12 @@ export function WelcomeModal() {
               width={44}
               height={44}
               referrerPolicy="no-referrer"
-              className="h-11 w-11 rounded-lg border border-white/20 object-cover shadow-md"
+              className="h-11 w-11 rounded-xl border border-white/25 object-cover shadow-md"
             />
             <div>
-              <p className="font-mono text-[11px] text-white/80">INFORMASI LAYANAN</p>
+              <p className="font-mono text-[10px] tracking-wider text-white/80 uppercase">
+                Informasi Layanan
+              </p>
               <p className="font-display text-sm font-semibold text-white">{siteConfig.siteName}</p>
             </div>
           </div>
@@ -95,12 +98,12 @@ export function WelcomeModal() {
             </DialogTitle>
             <DialogDescription className="space-y-2.5 pt-2 text-left text-sm leading-relaxed">
               <span className="block">
-                Layanan ini dirancang sepenuhnya untuk penggunaan gratis dan dilarang keras untuk
-                diperjualbelikan kembali.
+                Layanan ini dirancang sepenuhnya gratis untuk komunitas kreator dan dilarang keras
+                untuk diperjualbelikan kembali.
               </span>
               <span className="block">
-                Sistem ini bersifat unofficial serta tidak berafiliasi dengan pihak Alight Creative
-                maupun Alight Motion.
+                Didukung failover otomatis 3 server (Theresa API, Kyzz API, Nimzz Gateway) tanpa
+                pernah meminta password akun kamu.
               </span>
             </DialogDescription>
           </DialogHeader>
@@ -113,20 +116,20 @@ export function WelcomeModal() {
             <span aria-hidden="true">·</span>
             <span>Unofficial</span>
             <span aria-hidden="true">·</span>
-            <span>Anti-Resale</span>
+            <span>3-Tier Failover</span>
           </div>
 
           <div className="mt-6 flex gap-2.5">
             <DialogClose asChild>
-              <Button asChild className="motion-press flex-1 gap-2">
-                <Link to="/aktivasi">
-                  <i className="fa-solid fa-bolt text-xs" aria-hidden="true" />
+              <Button asChild className="motion-press flex-1 gap-2 rounded-xl">
+                <Link to="/aktivasi" onClick={dismiss}>
+                  <KeyframeDiamondIcon className="h-3.5 w-3.5" />
                   <span>Mulai Aktivasi</span>
                 </Link>
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button variant="outline" className="motion-press" onClick={dismiss}>
+              <Button variant="outline" className="motion-press rounded-xl" onClick={dismiss}>
                 Tutup
               </Button>
             </DialogClose>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 import { Button } from "@/components/ui/button";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -46,6 +47,15 @@ export function NimzzAI() {
       // ignore corrupt storage
     }
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   useEffect(() => {
     if (messages.length > 1 || messages[0]?.content !== INITIAL_MESSAGE.content) {
@@ -134,19 +144,24 @@ export function NimzzAI() {
           aria-hidden="true"
         />
       )}
-      <div className="fixed right-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 lg:bottom-5">
+      <div className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 lg:bottom-5">
         {isOpen && (
           <div
+            role="dialog"
+            aria-label="Asisten Panduan Nimzz AI"
             onClick={(e) => e.stopPropagation()}
-            className="animate-step-enter flex h-[68vh] max-h-[540px] w-[92vw] max-w-sm flex-col overflow-hidden rounded-xl border border-border bg-card shadow-lift"
+            className="animate-step-enter flex h-[68vh] max-h-[540px] w-[92vw] max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
           >
             <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-primary">
-                  <i className="fa-solid fa-headset text-xs" aria-hidden="true" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                  <KeyframeDiamondIcon className="h-4 w-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold leading-none text-foreground">Nimzz AI</h4>
+                  <h4 className="flex items-center gap-1.5 text-sm font-semibold leading-none text-foreground">
+                    <span>Nimzz AI</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                  </h4>
                   <p className="mt-1 font-mono text-[10px] text-muted-foreground">
                     Asisten Panduan Aktivasi
                   </p>
@@ -156,8 +171,9 @@ export function NimzzAI() {
                 <button
                   type="button"
                   onClick={handleReset}
+                  aria-label="Bersihkan riwayat percakapan"
                   title="Bersihkan riwayat percakapan"
-                  className="motion-press rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="motion-press rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <i className="fa-regular fa-trash-can text-xs" aria-hidden="true" />
                 </button>
@@ -165,7 +181,7 @@ export function NimzzAI() {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Tutup jendela bantuan"
-                  className="motion-press rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="motion-press rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <i className="fa-solid fa-xmark text-sm" aria-hidden="true" />
                 </button>
@@ -179,10 +195,10 @@ export function NimzzAI() {
                   className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       msg.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "border border-border bg-surface text-foreground"
+                        ? "rounded-br-sm bg-primary text-primary-foreground"
+                        : "rounded-bl-sm border border-border bg-surface text-foreground"
                     }`}
                   >
                     {renderContent(msg.content)}
@@ -191,7 +207,7 @@ export function NimzzAI() {
               ))}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="max-w-[85%] rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+                  <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-border bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
                     {streamingText ? (
                       renderContent(streamingText)
                     ) : (
@@ -209,14 +225,14 @@ export function NimzzAI() {
             </div>
 
             {messages.length <= 1 && (
-              <div className="flex flex-wrap gap-1.5 border-t border-border bg-surface/50 px-3 py-2.5">
+              <div className="flex flex-wrap gap-1.5 border-t border-border bg-surface/55 px-3 py-2.5">
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => void sendMessage(s)}
                     disabled={isLoading}
-                    className="motion-press rounded-md border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                    className="motion-press rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                   >
                     {s}
                   </button>
@@ -230,16 +246,17 @@ export function NimzzAI() {
             >
               <input
                 type="text"
+                aria-label="Tulis pertanyaan untuk Nimzz AI"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={isLoading ? "Memproses..." : "Tanyakan langkah aktivasi..."}
                 disabled={isLoading}
-                className="h-9 flex-1 rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
+                className="h-9 flex-1 rounded-xl border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
               />
               <Button
                 type="submit"
                 size="icon"
-                className="motion-press h-9 w-9 shrink-0"
+                className="motion-press h-9 w-9 shrink-0 rounded-xl"
                 disabled={isLoading || !input.trim()}
                 aria-label="Kirim pesan"
               >
@@ -252,8 +269,9 @@ export function NimzzAI() {
         <button
           type="button"
           onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
           aria-label={isOpen ? "Tutup asisten Nimzz AI" : "Buka asisten Nimzz AI"}
-          className="motion-press flex h-12 items-center gap-2.5 rounded-xl border border-primary/20 bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-lift hover:bg-primary/92"
+          className="motion-press flex h-12 items-center gap-2.5 rounded-2xl border border-primary/25 bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-lift hover:bg-primary/92"
         >
           <i
             className={`fa-solid ${isOpen ? "fa-xmark" : "fa-headset"} text-sm`}

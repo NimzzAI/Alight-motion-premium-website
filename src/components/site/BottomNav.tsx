@@ -45,13 +45,14 @@ export function BottomNav() {
               <li key={item.to}>
                 <Link
                   to={item.to}
+                  aria-current={active ? "page" : undefined}
                   className={`motion-press relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
                     active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {active && (
                     <span
-                      className="absolute top-0 h-[2px] w-8 rounded-full bg-primary"
+                      className="absolute top-0 h-[2.5px] w-9 rounded-full bg-primary"
                       aria-hidden="true"
                     />
                   )}
@@ -65,13 +66,14 @@ export function BottomNav() {
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
+              aria-expanded={menuOpen}
               className={`motion-press relative flex w-full flex-col items-center gap-1 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
                 isMenuActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {isMenuActive && (
                 <span
-                  className="absolute top-0 h-[2px] w-8 rounded-full bg-primary"
+                  className="absolute top-0 h-[2.5px] w-9 rounded-full bg-primary"
                   aria-hidden="true"
                 />
               )}
@@ -107,7 +109,7 @@ export function BottomNav() {
                       <span>{item.label}</span>
                     </span>
                     <i
-                      className="fa-solid fa-arrow-Up-right-from-square text-xs text-muted-foreground/60"
+                      className="fa-solid fa-arrow-up-right-from-square text-xs text-muted-foreground/60"
                       aria-hidden="true"
                     />
                   </Link>

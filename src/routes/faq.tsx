@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { PageHeader } from "@/components/site/PageHeader";
 import {
   Accordion,
   AccordionContent,
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { buildPageSeo } from "@/config/site";
 
 const description =
-  "Pertanyaan yang sering ditanyakan tentang Alight Motion Premium Creator: gratis, unofficial, magic link, dan status API.";
+  "Pertanyaan yang sering ditanyakan tentang Alight Motion Premium Creator: gratis, unofficial, magic link, failover 3 server, dan status API.";
 
 const faqs = [
   {
@@ -35,12 +36,12 @@ const faqs = [
     a: "Sebagian besar pesan verifikasi otomatis diarahkan oleh Gmail ke folder Spam, Promotions, atau Updates. Pastikan kamu memeriksa folder Spam terlebih dahulu.",
   },
   {
-    q: "Apakah Magic Link boleh dibagikan ke orang lain?",
-    a: "Tidak boleh. Tautan verifikasi bersifat rahasia untuk akun kamu sendiri dan hanya berlaku selama 5 menit untuk satu kali penggunaan.",
+    q: "Bagaimana cara kerja 3-Tier Failover API?",
+    a: "Permintaan kamu diproses pertama kali oleh Theresa API. Jika sedang penuh atau gangguan, sistem otomatis beralih ke Kyzz API lalu Nimzz Gateway tanpa kamu perlu mengulang dari awal.",
   },
   {
-    q: "Bagaimana cara mengetahui server API sedang aktif?",
-    a: "Kamu dapat melihat indikator Gateway API di halaman Beranda, Aktivasi, atau membuka halaman Status untuk melihat rincian waktu aktif server.",
+    q: "Apakah Magic Link boleh dibagikan ke orang lain?",
+    a: "Tidak boleh. Tautan verifikasi bersifat rahasia untuk akun kamu sendiri dan hanya berlaku selama 5 menit untuk satu kali penggunaan.",
   },
 ];
 
@@ -74,28 +75,22 @@ export const Route = createFileRoute("/faq")({
 
 function FaqPage() {
   return (
-    <section className="container-page pt-10 pb-12 sm:pt-14">
-      <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <SectionIndex
-            index="TANYA JAWAB"
-            label="Pertanyaan yang Sering Diajukan"
-            detail="7 Topik Utama"
-          />
-          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Pertanyaan Umum (FAQ)</h1>
-          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Jawaban ringkas untuk pertanyaan yang paling sering diajukan oleh pengguna baru sebelum
-            memulai proses aktivasi.
-          </p>
-        </div>
-
-        <Button asChild variant="outline" className="motion-press gap-2">
-          <Link to="/troubleshooting">
-            <i className="fa-solid fa-screwdriver-wrench text-xs" aria-hidden="true" />
-            <span>Lihat Solusi Error</span>
-          </Link>
-        </Button>
-      </div>
+    <section className="container-page pt-8 pb-12 sm:pt-12">
+      <PageHeader
+        index="TANYA JAWAB"
+        label="Pertanyaan yang Sering Diajukan"
+        detail="7 Topik Utama"
+        title="Pertanyaan Umum (FAQ)"
+        description="Jawaban ringkas untuk pertanyaan yang paling sering diajukan oleh pengguna baru sebelum memulai proses aktivasi."
+        actions={
+          <Button asChild variant="outline" className="motion-press gap-2 rounded-xl">
+            <Link to="/troubleshooting">
+              <i className="fa-solid fa-screwdriver-wrench text-xs text-primary" aria-hidden="true" />
+              <span>Lihat Solusi Error</span>
+            </Link>
+          </Button>
+        }
+      />
 
       <SpotlightSurface className="animate-fade-up stagger-1 mt-8 px-6 py-2" interactive={false}>
         <Accordion type="single" collapsible className="w-full">
@@ -103,13 +98,13 @@ function FaqPage() {
             <AccordionItem key={faq.q} value={faq.q}>
               <AccordionTrigger className="py-4 text-left text-sm font-semibold hover:no-underline sm:text-base">
                 <span className="flex items-center gap-3.5">
-                  <span className="font-mono text-xs font-semibold text-primary tabular-nums">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/25 bg-primary/10 font-mono text-[11px] font-semibold text-primary tabular-nums">
                     0{index + 1}
                   </span>
                   <span>{faq.q}</span>
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="pb-5 pl-7 text-sm leading-relaxed text-muted-foreground">
+              <AccordionContent className="pb-5 pl-9 text-sm leading-relaxed text-muted-foreground">
                 {faq.a}
               </AccordionContent>
             </AccordionItem>

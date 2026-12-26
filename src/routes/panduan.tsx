@@ -1,12 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { AfterSuccess } from "@/components/site/AfterSuccess";
-import {
-  Reveal,
-  SectionIndex,
-  SignalPipeline,
-  SpotlightSurface,
-} from "@/components/site/MotionPrimitives";
+import { Reveal, SignalPipeline, SpotlightSurface } from "@/components/site/MotionPrimitives";
+import { PageHeader } from "@/components/site/PageHeader";
+import { CornerBrackets, KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl, buildPageSeo } from "@/config/site";
 
@@ -70,9 +67,9 @@ const steps: Step[] = [
     title: "Kirim Link",
     icon: "fa-solid fa-paper-plane",
     intro:
-      "Tekan tombol Kirim Link. Website akan meneruskan permintaan ke layanan, lalu email dikirim ke alamat kamu. Selama proses berjalan, tombol menampilkan status loading.",
+      "Tekan tombol Kirim Link. Website akan meneruskan permintaan ke layanan failover 3 server, lalu email dikirim ke alamat kamu. Selama proses berjalan, tombol menampilkan status loading.",
     showPipeline: true,
-    note: "Jika berhasil, akan muncul pesan: “Link berhasil dikirim. Sekarang buka inbox email kamu.”",
+    note: "Jika berhasil, akan muncul pesan: “Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.”",
   },
   {
     title: "Cek Email",
@@ -131,41 +128,42 @@ const steps: Step[] = [
     title: "Verifikasi",
     icon: "fa-solid fa-shield-halved",
     intro:
-      "Tekan Verifikasi & Aktivasi. Website akan menampilkan status “Memeriksa link...” lalu “Memproses verifikasi...”. Jika berhasil, muncul pesan Verifikasi berhasil dan hasil aktivasi kamu ditampilkan.",
+      "Tekan Verifikasi & Aktivasi. Website akan memproses verifikasi melalui failover gateway. Jika berhasil, muncul pesan Verifikasi berhasil dan hasil aktivasi beserta kartu Canvas kamu ditampilkan.",
   },
 ];
 
 function PanduanPage() {
   return (
     <>
-      <section className="container-page pt-10 pb-8 sm:pt-14">
-        <div className="animate-fade-up flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-          <div>
-            <SectionIndex index="PANDUAN" label="Langkah demi Langkah" detail="6 Tahap" />
-            <h1 className="mt-2.5 text-3xl font-semibold sm:text-4xl">Panduan Lengkap</h1>
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Panduan ini ditulis untuk pemula. Cukup ikuti nomornya dari atas ke bawah.
-            </p>
-          </div>
-          <Button asChild className="motion-press gap-2">
-            <Link to="/aktivasi">
-              <i className="fa-solid fa-bolt text-xs" aria-hidden="true" />
-              <span>Mulai Aktivasi</span>
-            </Link>
-          </Button>
-        </div>
+      <section className="container-page pt-8 pb-8 sm:pt-12">
+        <PageHeader
+          index="PANDUAN"
+          label="Dokumentasi Visual Pemula"
+          detail="6 Tahap"
+          title="Panduan Lengkap"
+          description="Panduan bergambar ini dirancang khusus untuk pemula. Cukup ikuti urutan langkah dari nomor 01 hingga 06."
+          actions={
+            <Button asChild className="motion-press gap-2 rounded-xl">
+              <Link to="/aktivasi">
+                <KeyframeDiamondIcon className="h-3.5 w-3.5" />
+                <span>Mulai Aktivasi</span>
+              </Link>
+            </Button>
+          }
+        />
 
-        <ol className="mt-10 space-y-6">
+        <ol className="mt-8 space-y-6">
           {steps.map((step, index) => (
-            <li key={step.title}>
-              <Reveal delay={index * 60}>
-                <SpotlightSurface className="p-6 sm:p-8" interactive={false}>
-                  <div className="grid gap-6 lg:grid-cols-[8rem_1fr]">
+            <li key={step.title} id={`step-${index + 1}`}>
+              <Reveal delay={index * 55}>
+                <SpotlightSurface className="relative p-6 sm:p-8" interactive={false}>
+                  <CornerBrackets className="text-primary/18" />
+                  <div className="relative z-10 grid gap-6 lg:grid-cols-[8.5rem_1fr]">
                     <div className="flex items-center justify-between border-b border-border pb-3 lg:flex-col lg:items-start lg:justify-start lg:border-r lg:border-b-0 lg:pr-6 lg:pb-0">
                       <span className="font-mono text-3xl font-semibold text-primary tabular-nums sm:text-4xl">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span className="mt-0 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground lg:mt-3">
+                      <span className="mt-0 inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-xs text-muted-foreground lg:mt-3">
                         <i className={`${step.icon} text-primary`} aria-hidden="true" />
                         <span>Step {index + 1}</span>
                       </span>
@@ -180,7 +178,7 @@ function PanduanPage() {
                       </p>
 
                       {step.items && (
-                        <ol className="mt-4 space-y-2 rounded-xl border border-border bg-surface/50 p-4 text-sm leading-relaxed text-muted-foreground">
+                        <ol className="mt-4 space-y-2 rounded-xl border border-border bg-surface/55 p-4 text-sm leading-relaxed text-muted-foreground">
                           {step.items.map((item, itemIndex) => (
                             <li key={item}>
                               {itemIndex + 1}. {item}
@@ -194,7 +192,7 @@ function PanduanPage() {
                           {step.images.map((img) => (
                             <figure
                               key={img.src}
-                              className="overflow-hidden rounded-xl border border-border bg-surface"
+                              className="overflow-hidden rounded-xl border border-border bg-surface shadow-2xs"
                             >
                               <img
                                 src={img.src}
@@ -218,7 +216,7 @@ function PanduanPage() {
                       )}
 
                       {step.note && (
-                        <div className="mt-5 flex gap-3 rounded-xl border border-warning/35 bg-warning/8 p-3.5 text-xs leading-relaxed text-warning-foreground sm:text-sm">
+                        <div className="mt-5 flex gap-3 rounded-xl border border-warning/35 bg-warning/10 p-3.5 text-xs leading-relaxed text-warning-foreground sm:text-sm">
                           <i
                             className="fa-solid fa-triangle-exclamation mt-0.5 shrink-0 text-warning"
                             aria-hidden="true"
@@ -233,7 +231,7 @@ function PanduanPage() {
                             asChild
                             variant="outline"
                             size="sm"
-                            className="motion-press gap-2"
+                            className="motion-press gap-2 rounded-xl"
                           >
                             <Link to="/aktivasi">
                               <span>Lanjut ke Step {index + 2}</span>
@@ -251,9 +249,9 @@ function PanduanPage() {
         </ol>
 
         <Reveal className="mt-8">
-          <Button asChild size="lg" className="motion-press gap-2">
+          <Button asChild size="lg" className="motion-press gap-2 rounded-xl">
             <Link to="/aktivasi">
-              <i className="fa-solid fa-bolt text-xs" aria-hidden="true" />
+              <KeyframeDiamondIcon className="h-3.5 w-3.5" />
               <span>Mulai Aktivasi Sekarang</span>
             </Link>
           </Button>
