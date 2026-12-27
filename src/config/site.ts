@@ -8,7 +8,7 @@ export const siteConfig = {
   keywords:
     "alight motion premium, alight motion pro gratis, alight motion creator, aktivasi alight motion, magic link alight motion, am pro nimzz, alight motion premium nimzz, tutorial alight motion premium",
   author: "Nimzz",
-  authorUrl: "https://github.com/Nimzz-pemboy",
+  authorUrl: "https://github.com/NimzzAI",
   telegramHandle: "@Nimzz4",
   locale: "id_ID",
   language: "id",

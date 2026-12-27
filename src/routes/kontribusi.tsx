@@ -26,9 +26,9 @@ const socialLinks = [
   },
   {
     label: "GitHub",
-    handle: "Nimzz-pemboy",
+    handle: "NimzzAI",
     icon: "fa-brands fa-github",
-    href: "https://github.com/Nimzz-pemboy",
+    href: "https://github.com/NimzzAI",
   },
 ];
 
