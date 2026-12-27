@@ -1,5 +1,4 @@
 import { STEP_META, type Step } from "@/components/site/activation/ActivationHelpers";
-import { CornerBrackets } from "@/components/site/StudioDecor";
 
 interface ActivationStepperProps {
   step: Step;
@@ -10,39 +9,23 @@ export function ActivationStepper({ step, onSelectStep }: ActivationStepperProps
   const stepProgress = (step - 1) / 4;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
-      <CornerBrackets className="text-primary/20" />
-
-      <div className="relative z-10 mb-3 flex items-center justify-between text-xs text-muted-foreground">
-        <span className="flex items-center gap-2 font-medium text-foreground">
-          <svg className="h-3.5 w-3.5 text-primary" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <rect
-              x="7"
-              y="1"
-              width="8.5"
-              height="8.5"
-              rx="1.5"
-              transform="rotate(45 7 1)"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
-          <span>Timeline Aktivasi</span>
-        </span>
-        <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary tabular-nums">
-          Step 0{step} / 05
+    <div className="ink-well p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-2 text-sm">
+        <span className="font-semibold text-ink">Progres aktivasi</span>
+        <span className="text-ink-muted">
+          Tahap <span className="mono-num font-medium text-ink">{step}</span> dari{" "}
+          <span className="mono-num">5</span>
         </span>
       </div>
 
-      {/* Keyframe Track Progress Bar */}
-      <div className="relative z-10 mb-4 h-1.5 w-full overflow-hidden rounded-full bg-surface">
+      <div className="mb-4 h-1 w-full overflow-hidden rounded-full bg-rule">
         <div
-          className="h-full w-full origin-left bg-primary transition-transform duration-500 ease-out"
+          className="h-full w-full origin-left bg-signal transition-transform duration-[220ms] ease-[var(--ease-out)]"
           style={{ transform: `scaleX(${Math.max(0.06, stepProgress)})` }}
         />
       </div>
 
-      <ol className="relative z-10 grid grid-cols-5 gap-1.5 sm:gap-2.5" aria-label="Langkah aktivasi">
+      <ol className="grid grid-cols-5 gap-2" aria-label="Langkah aktivasi">
         {([1, 2, 3, 4, 5] as Step[]).map((value) => {
           const active = step === value;
           const completed = step > value;
@@ -51,38 +34,26 @@ export function ActivationStepper({ step, onSelectStep }: ActivationStepperProps
               <button
                 type="button"
                 onClick={() => onSelectStep(value)}
-                className={`motion-press flex w-full flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left sm:p-3 ${
+                className={`motion-press flex min-h-12 w-full flex-col items-start justify-between gap-1 rounded-control border p-2.5 text-left sm:p-3 ${
                   active
-                    ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                    ? "border-ink bg-ink text-paper"
                     : completed
-                      ? "border-success/30 bg-success/[0.06] text-foreground hover:border-primary/40"
-                      : "border-border bg-card text-muted-foreground hover:bg-surface/70"
+                      ? "border-signal bg-signal-soft text-signal-soft-ink hover:border-ink-2"
+                      : "border-rule bg-paper text-ink-muted hover:border-ink-2 hover:text-ink"
                 }`}
                 aria-current={active ? "step" : undefined}
-                aria-label={`Step ${value}: ${STEP_META[value].title}`}
+                aria-label={`Tahap ${value}: ${STEP_META[value].title}`}
               >
                 <div className="flex w-full items-center justify-between">
-                  <span
-                    className={`font-mono text-xs font-semibold tabular-nums ${
-                      active
-                        ? "text-primary-foreground"
-                        : completed
-                          ? "text-success"
-                          : "text-muted-foreground"
-                    }`}
-                  >
-                    0{value}
-                  </span>
+                  <span className="mono-num text-xs font-medium">0{value}</span>
                   <i
                     className={`${
-                      completed && !active
-                        ? "fa-solid fa-check text-success"
-                        : STEP_META[value].icon
-                    } text-xs ${active ? "text-primary-foreground" : "text-muted-foreground"}`}
+                      completed && !active ? "fa-solid fa-check" : STEP_META[value].icon
+                    } text-xs`}
                     aria-hidden="true"
                   />
                 </div>
-                <span className="hidden truncate text-xs font-medium sm:block">
+                <span className="hidden w-full truncate text-xs font-semibold sm:block">
                   {STEP_META[value].short}
                 </span>
               </button>

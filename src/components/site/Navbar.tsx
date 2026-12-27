@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
-
 const navItems = [
   { to: "/", label: "Beranda" },
   { to: "/aktivasi", label: "Aktivasi" },
@@ -17,16 +15,22 @@ const navItems = [
 const THEME_STORAGE_KEY = "amp-studio-theme";
 
 function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
+    setDark(
+      document.documentElement.dataset.mode === "dark" ||
+        document.documentElement.classList.contains("dark"),
+    );
   }, []);
 
   function toggleTheme() {
     const next = !dark;
     setDark(next);
+    document.documentElement.dataset.mode = next ? "dark" : "light";
     document.documentElement.classList.toggle("dark", next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", next ? "#111110" : "#fafaf8");
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
     } catch {
@@ -39,8 +43,8 @@ function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={dark ? "Beralih ke mode terang" : "Beralih ke mode gelap"}
-      title={dark ? "Mode Terang" : "Mode Gelap"}
-      className="motion-press inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+      title={dark ? "Mode terang" : "Mode gelap"}
+      className="motion-press icon-hit inline-flex h-10 w-10 items-center justify-center rounded-control border border-rule bg-paper-2 text-ink-2 hover:border-ink-2 hover:text-ink"
     >
       {dark ? (
         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -79,70 +83,53 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/88 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        {/* Zone 1: Brand Identity */}
+    <header className="sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule bg-paper">
+      <div className="container-page flex h-16 items-center justify-between gap-6">
         <Link
           to="/"
-          className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap"
+          aria-label="Alight Motion Creator — kembali ke beranda"
+          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap no-underline"
           onClick={() => setOpen(false)}
         >
-          <div className="relative">
-            <img
-              src="/images/logo.png"
-              alt="Logo Alight Motion Premium Creator"
-              width={32}
-              height={32}
-              referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded-xl border border-border object-cover shadow-2xs transition-transform duration-200 group-hover:scale-105"
-            />
-            <span
-              className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-signal"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-[15px] font-semibold tracking-tight text-foreground">
-              Alight Motion Creator
-            </span>
-            <span className="mt-0.5 hidden font-mono text-[10px] text-muted-foreground sm:block">
-              STUDIO BY NIMZZ
-            </span>
-          </div>
+          <img
+            src="/images/logo.png"
+            alt=""
+            width={30}
+            height={30}
+            referrerPolicy="no-referrer"
+            className="h-[30px] w-[30px] rounded-md border border-rule object-cover"
+          />
+          <span className="font-display text-base font-bold tracking-[-0.03em] text-ink">
+            Alight Motion Creator
+          </span>
         </Link>
 
-        {/* Zone 2: Center Pill Navigation */}
-        <nav
-          aria-label="Navigasi utama"
-          className="hidden items-center gap-1 rounded-full border border-border bg-card/85 p-1 shadow-2xs lg:flex"
-        >
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-1 xl:flex">
           {navItems.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-surface hover:text-foreground data-[status=active]:bg-primary/10 data-[status=active]:font-semibold data-[status=active]:text-primary"
+              className="shrink-0 rounded-control px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink-2 no-underline transition-[background-color,color] duration-[120ms] ease-[var(--ease-out)] hover:bg-paper-2 hover:text-ink data-[status=active]:bg-signal-soft data-[status=active]:text-signal-soft-ink"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Zone 3: Theme Toggle + Primary Action */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           <ThemeToggle />
 
           <Link
             to="/aktivasi"
-            className="motion-press hidden items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-soft hover:bg-primary/92 sm:inline-flex"
+            className="ink-btn hidden min-h-10 px-4 text-sm sm:inline-flex"
           >
-            <KeyframeDiamondIcon className="h-3 w-3 text-primary-foreground" />
-            <span>Mulai Aktivasi</span>
+            Mulai Aktivasi
           </Link>
 
           <button
             type="button"
-            className="motion-press inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-surface lg:hidden"
+            className="motion-press icon-hit inline-flex h-10 w-10 items-center justify-center rounded-control border border-rule bg-paper-2 text-ink hover:border-ink-2 xl:hidden"
             aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
@@ -158,44 +145,38 @@ export function Navbar() {
       {open && (
         <>
           <div
-            className="fixed inset-0 top-16 z-30 bg-black/25 backdrop-blur-xs lg:hidden"
+            className="fixed inset-0 top-16 z-[var(--z-dropdown)] bg-[var(--color-scrim)] xl:hidden"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <div className="animate-step-enter relative z-40 border-t border-border bg-card lg:hidden">
-            <ul className="container-page divide-y divide-border/60 py-2">
-              {navItems.map((item, idx) => (
+          <div className="animate-page-enter ink-float relative z-[var(--z-sticky-nav)] border-t border-rule bg-paper xl:hidden">
+            <ul className="container-page ink-ruled py-3">
+              {navItems.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
                     activeOptions={{ exact: item.to === "/" }}
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:font-semibold data-[status=active]:text-primary"
+                    className="flex min-h-12 items-center justify-between py-3 text-base font-semibold text-ink-2 no-underline transition-colors duration-[120ms] hover:text-ink data-[status=active]:text-signal"
                   >
-                    <span className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-muted-foreground/70 tabular-nums">
-                        0{idx + 1}
-                      </span>
-                      <span>{item.label}</span>
-                    </span>
+                    <span>{item.label}</span>
                     <i
-                      className="fa-solid fa-chevron-right text-[11px] text-muted-foreground/60"
+                      className="fa-solid fa-chevron-right text-xs text-ink-muted"
                       aria-hidden="true"
                     />
                   </Link>
                 </li>
               ))}
-              <li className="pt-3 pb-2">
-                <Link
-                  to="/aktivasi"
-                  onClick={() => setOpen(false)}
-                  className="motion-press flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
-                >
-                  <KeyframeDiamondIcon className="h-3.5 w-3.5" />
-                  <span>Mulai Aktivasi</span>
-                </Link>
-              </li>
             </ul>
+            <div className="container-page pb-4">
+              <Link
+                to="/aktivasi"
+                onClick={() => setOpen(false)}
+                className="ink-btn ink-btn--primary w-full"
+              >
+                Mulai Aktivasi
+              </Link>
+            </div>
           </div>
         </>
       )}

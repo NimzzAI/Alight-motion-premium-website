@@ -6,35 +6,24 @@ export function ApiStatusDot() {
   const onlineCount = data?.gateways?.filter((g) => g.online).length ?? 0;
 
   const label = isPending
-    ? "Memeriksa Koneksi Server..."
+    ? "Memeriksa koneksi server"
     : online
-      ? "Gateway Aktivasi Online"
-      : "Gateway Sedang Offline";
+      ? "Gateway aktivasi online"
+      : "Gateway sedang offline";
+
+  const tagClass = isPending
+    ? "ink-tag ink-tag--out"
+    : online
+      ? "ink-tag ink-tag--in"
+      : "ink-tag ink-tag--err";
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-border bg-card/90 px-3.5 py-1.5 font-mono text-xs text-muted-foreground shadow-2xs tabular-nums"
-    >
-      <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-        {online && !isPending && (
-          <span className="animate-pulse-ring absolute inset-0 rounded-full bg-success" />
-        )}
-        <span
-          className={`relative h-2.5 w-2.5 rounded-full ${
-            isPending ? "bg-warning" : online ? "bg-success" : "bg-destructive"
-          }`}
-        />
-      </span>
-      <span className="font-medium text-foreground">{label}</span>
+    <div role="status" aria-live="polite" className="inline-flex flex-wrap items-center gap-2.5">
+      <span className={tagClass}>{label}</span>
       {!isPending && (
-        <>
-          <span aria-hidden="true" className="text-border">
-            ·
-          </span>
-          <span className="text-primary">{onlineCount}/3 Node Siaga</span>
-        </>
+        <span className="text-sm text-ink-muted">
+          <span className="mono-num font-medium text-ink">{onlineCount}/3</span> node siaga
+        </span>
       )}
     </div>
   );

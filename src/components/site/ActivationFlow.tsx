@@ -13,8 +13,7 @@ import {
 } from "@/components/site/activation/ActivationHelpers";
 import { ActivationStepper } from "@/components/site/activation/ActivationStepper";
 import { ActivationSuccessCard } from "@/components/site/activation/ActivationSuccessCard";
-import { SignalPipeline, SpotlightSurface } from "@/components/site/MotionPrimitives";
-import { CornerBrackets } from "@/components/site/StudioDecor";
+import { SignalPipeline } from "@/components/site/MotionPrimitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,7 +89,15 @@ export function ActivationFlow() {
   useEffect(() => {
     const persisted = loadPersistedState();
     if (persisted) {
-      if (persisted.step) setStep(persisted.step);
+      if (
+        persisted.step === 1 ||
+        persisted.step === 2 ||
+        persisted.step === 3 ||
+        persisted.step === 4 ||
+        persisted.step === 5
+      ) {
+        setStep(persisted.step);
+      }
       if (persisted.email) setEmail(persisted.email);
       if (persisted.magicLink) setMagicLink(persisted.magicLink);
       if (persisted.orderId) setOrderId(persisted.orderId);
@@ -188,80 +195,65 @@ export function ActivationFlow() {
   }
 
   return (
-    <div
-      className={`space-y-6 transition-opacity duration-300 ${hydrated ? "opacity-100" : "opacity-0"}`}
-    >
+    <div className="space-y-6">
       <ActivationStepper step={step} onSelectStep={goToStep} />
 
-      <SpotlightSurface
+      <div
         key={step}
-        className={`relative ${
+        className={`ink-paper ${
           direction === "forward" ? "animate-step-enter" : "animate-step-back"
         } p-6 sm:p-8`}
-        interactive={false}
       >
-        <CornerBrackets className="text-primary/20" />
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink pb-4">
+          <h2 className="font-display text-2xl font-bold tracking-[-0.03em] text-ink">
+            {STEP_META[step].title}
+          </h2>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-          <div>
-            <p className="font-mono text-xs font-semibold text-primary tabular-nums">
-              STEP 0{step}
-            </p>
-            <h2 className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">
-              {STEP_META[step].title}
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {emailValid && (
-              <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground tabular-nums">
-                <i className="fa-regular fa-envelope mr-1.5 text-primary" aria-hidden="true" />
-                {trimmedEmail}
-              </span>
-            )}
-          </div>
+          {emailValid && (
+            <span className="ink-tag ink-tag--out">
+              <i className="fa-regular fa-envelope text-xs text-signal" aria-hidden="true" />
+              <span>{trimmedEmail}</span>
+            </span>
+          )}
         </div>
 
         {step === 1 && (
-          <div className="relative z-10 mt-6 space-y-5">
-            <p className="text-sm leading-relaxed text-muted-foreground">
+          <div className="mt-6 space-y-5">
+            <p className="text-sm leading-relaxed text-ink-2">
               Masukkan email aktif yang ingin kamu aktifkan status Alight Motion Pro-nya.
             </p>
 
-            <div className="space-y-2.5">
-              <Label htmlFor="email-step1">Alamat Email</Label>
-              <div className="relative">
-                <i
-                  className="fa-regular fa-envelope pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <Input
-                  id="email-step1"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  placeholder="nama@gmail.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && emailValid) {
-                      event.preventDefault();
-                      goToStep(2);
-                    }
-                  }}
-                  className="h-11 rounded-xl pl-9"
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="email-step1" className="text-sm font-semibold text-ink">
+                Alamat Email
+              </Label>
+              <Input
+                id="email-step1"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="nama@gmail.com"
+                value={email}
+                aria-invalid={!emailValid && email.length > 0 ? true : undefined}
+                aria-describedby="email-step1-help"
+                onChange={(event) => setEmail(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && emailValid) {
+                    event.preventDefault();
+                    goToStep(2);
+                  }
+                }}
+              />
 
               {showDomainChips && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="font-mono text-[11px] text-muted-foreground">Isi cepat:</span>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-xs text-ink-muted">Isi cepat:</span>
                   {QUICK_DOMAINS.map((domain) => (
                     <button
                       key={domain}
                       type="button"
                       onClick={() => setEmail(`${trimmedEmail}${domain}`)}
-                      className="motion-press rounded-lg border border-border bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-foreground hover:border-primary/45 hover:text-primary"
+                      className="motion-press rounded-control border border-rule bg-paper-2 px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink-2 hover:bg-paper-3"
                     >
                       {domain}
                     </button>
@@ -269,12 +261,16 @@ export function ActivationFlow() {
                 </div>
               )}
 
-              {!emailValid && email.length > 0 && (
-                <p className="flex items-center gap-1.5 text-xs text-destructive">
-                  <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-                  <span>Format email belum benar. Contoh yang benar: nama@gmail.com</span>
-                </p>
-              )}
+              <p
+                id="email-step1-help"
+                className={`min-h-[1lh] text-xs ${
+                  !emailValid && email.length > 0 ? "text-destructive" : "text-ink-muted"
+                }`}
+              >
+                {!emailValid && email.length > 0
+                  ? "Format email belum benar. Contoh yang benar: nama@gmail.com."
+                  : "Contoh: nama@gmail.com"}
+              </p>
             </div>
 
             <Notice tone="warning">
@@ -283,11 +279,7 @@ export function ActivationFlow() {
             </Notice>
 
             <div className="pt-1">
-              <Button
-                disabled={!emailValid}
-                onClick={() => goToStep(2)}
-                className="motion-press gap-2 rounded-xl px-5"
-              >
+              <Button type="button" disabled={!emailValid} onClick={() => goToStep(2)}>
                 <span>Lanjut ke Step 2</span>
                 <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
               </Button>
@@ -296,8 +288,8 @@ export function ActivationFlow() {
         )}
 
         {step === 2 && (
-          <div className="relative z-10 mt-6 space-y-5">
-            <p className="text-sm leading-relaxed text-muted-foreground">
+          <div className="mt-6 space-y-5">
+            <p className="text-sm leading-relaxed text-ink-2">
               Tekan tombol Kirim Link. Sistem akan memproses permintaan melalui server tercepat
               secara otomatis dan mengirimkan tautan verifikasi ke email kamu.
             </p>
@@ -305,27 +297,28 @@ export function ActivationFlow() {
             <SignalPipeline compact />
 
             <div className="space-y-2">
-              <Label htmlFor="email-step2">Email Tujuan</Label>
+              <Label htmlFor="email-step2" className="text-sm font-semibold text-ink">
+                Email Tujuan
+              </Label>
               <Input
                 id="email-step2"
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="nama@gmail.com"
-                className="h-11 rounded-xl"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-3 pt-1">
               <Button
+                type="button"
                 disabled={!emailValid || sendMutation.isPending}
                 onClick={() => sendMutation.mutate(trimmedEmail)}
-                className="motion-press gap-2 rounded-xl px-5"
               >
                 {sendMutation.isPending ? (
                   <>
                     <i className="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true" />
-                    <span>Mengirim link via gateway...</span>
+                    <span>Mengirim link via gateway…</span>
                   </>
                 ) : (
                   <>
@@ -334,11 +327,7 @@ export function ActivationFlow() {
                   </>
                 )}
               </Button>
-              <Button
-                variant="outline"
-                onClick={() => goToStep(1)}
-                className="motion-press gap-2 rounded-xl"
-              >
+              <Button type="button" variant="outline" onClick={() => goToStep(1)}>
                 <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true" />
                 <span>Kembali</span>
               </Button>
@@ -354,7 +343,7 @@ export function ActivationFlow() {
         )}
 
         {step === 3 && (
-          <div className="relative z-10 mt-6 space-y-5">
+          <div className="mt-6 space-y-5">
             {sendResult?.ok && (
               <Notice tone="success">
                 Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.
@@ -365,26 +354,27 @@ export function ActivationFlow() {
               <CountdownBanner secondsLeft={secondsLeft} linkExpired={linkExpired} />
             )}
 
-            <ol className="space-y-3 rounded-xl border border-border bg-surface/55 p-4 text-sm leading-relaxed text-muted-foreground">
-              <li>1. Buka aplikasi Gmail atau layanan email yang kamu gunakan.</li>
-              <li>2. Cari email terbaru dari Alight Creative / Firebase Auth.</li>
-              <li>
+            <ol className="ink-ruled text-sm leading-relaxed text-ink-2">
+              <li className="py-3">1. Buka aplikasi Gmail atau layanan email yang kamu gunakan.</li>
+              <li className="py-3">2. Cari email terbaru dari Alight Creative / Firebase Auth.</li>
+              <li className="py-3">
                 3. Jika tidak ada di Inbox utama, wajib periksa folder{" "}
-                <strong className="text-foreground">Spam</strong>, Promotions, dan Junk.
+                <strong className="font-semibold text-ink">Spam</strong>, Promotions, dan Junk.
               </li>
-              <li>4. Tunggu 15–30 detik lalu tarik layar ke bawah (refresh) jika belum muncul.</li>
+              <li className="py-3">
+                4. Tunggu 15 sampai 30 detik lalu tarik layar ke bawah (refresh) jika belum muncul.
+              </li>
             </ol>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Button onClick={() => goToStep(4)} className="motion-press gap-2 rounded-xl px-5">
-                <i className="fa-solid fa-envelope-open-text text-xs" aria-hidden="true" />
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button type="button" onClick={() => goToStep(4)}>
                 <span>Email Sudah Ditemukan</span>
               </Button>
               <Button
+                type="button"
                 variant="outline"
                 disabled={sendMutation.isPending}
                 onClick={() => sendMutation.mutate(trimmedEmail)}
-                className="motion-press gap-2 rounded-xl"
               >
                 <i
                   className={
@@ -394,15 +384,15 @@ export function ActivationFlow() {
                   }
                   aria-hidden="true"
                 />
-                <span>{sendMutation.isPending ? "Mengirim..." : "Kirim ulang link"}</span>
+                <span>{sendMutation.isPending ? "Mengirim…" : "Kirim ulang link"}</span>
               </Button>
             </div>
           </div>
         )}
 
         {step === 4 && (
-          <div className="relative z-10 mt-6 space-y-5">
-            <p className="text-sm leading-relaxed text-muted-foreground">
+          <div className="mt-6 space-y-5">
+            <p className="text-sm leading-relaxed text-ink-2">
               Magic link adalah tautan masuk khusus sekali pakai. Pastikan kamu menyalin URL-nya,
               bukan mengeklik langsung.
             </p>
@@ -411,35 +401,31 @@ export function ActivationFlow() {
               <CountdownBanner secondsLeft={secondsLeft} linkExpired={linkExpired} />
             )}
 
-            <ol className="space-y-3 rounded-xl border border-border bg-surface/55 p-4 text-sm leading-relaxed text-muted-foreground">
-              <li>1. Buka email yang baru kamu terima.</li>
-              <li>
+            <ol className="ink-ruled text-sm leading-relaxed text-ink-2">
+              <li className="py-3">1. Buka email yang baru kamu terima.</li>
+              <li className="py-3">
                 2. Cari tulisan biru{" "}
-                <strong className="text-foreground">&ldquo;Sign in to Alight Creative&rdquo;</strong>{" "}
-                di dalam isi email.
+                <strong className="font-semibold text-ink">“Sign in to Alight Creative”</strong> di
+                dalam isi email.
               </li>
-              <li>
+              <li className="py-3">
                 3. Tahan (tap lama) tulisan tersebut sampai muncul menu, lalu pilih{" "}
-                <strong className="text-foreground">&ldquo;Salin URL&rdquo;</strong>. Jangan
-                langsung diklik.
+                <strong className="font-semibold text-ink">“Salin URL”</strong>. Jangan langsung
+                diklik.
               </li>
-              <li>4. Kembali ke halaman ini lalu lanjut ke Step 5.</li>
+              <li className="py-3">4. Kembali ke halaman ini lalu lanjut ke Step 5.</li>
             </ol>
 
             <Notice tone="warning">
               Jangan membagikan magic link atau informasi akun kepada orang lain.
             </Notice>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Button onClick={() => goToStep(5)} className="motion-press gap-2 rounded-xl px-5">
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button type="button" onClick={() => goToStep(5)}>
                 <span>Lanjut ke Step 5</span>
                 <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
               </Button>
-              <Button
-                variant="outline"
-                onClick={() => goToStep(3)}
-                className="motion-press rounded-xl"
-              >
+              <Button type="button" variant="outline" onClick={() => goToStep(3)}>
                 Kembali
               </Button>
             </div>
@@ -448,7 +434,7 @@ export function ActivationFlow() {
 
         {step === 5 && (
           <form
-            className="relative z-10 mt-6 space-y-5"
+            className="mt-6 space-y-5"
             onSubmit={(event) => {
               event.preventDefault();
               verifyMutation.mutate({
@@ -458,9 +444,9 @@ export function ActivationFlow() {
               });
             }}
           >
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-ink-2">
               Tempel URL Magic Link yang tadi kamu salin ke kolom di bawah, lalu tekan Verifikasi
-              &amp; Aktivasi.
+              dan Aktivasi.
             </p>
 
             {linkSentAt !== null && (
@@ -468,86 +454,78 @@ export function ActivationFlow() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email-step5">Email</Label>
+              <Label htmlFor="email-step5" className="text-sm font-semibold text-ink">
+                Email
+              </Label>
               <Input
                 id="email-step5"
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="nama@gmail.com"
-                className="h-11 rounded-xl"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="magic-link">Magic Link</Label>
+                <Label htmlFor="magic-link" className="text-sm font-semibold text-ink">
+                  Magic Link
+                </Label>
                 <button
                   type="button"
                   onClick={() => void handlePasteMagicLink()}
-                  className="motion-press inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/8 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/14"
+                  className="ink-link text-xs"
                 >
-                  <i className="fa-regular fa-clipboard" aria-hidden="true" />
-                  <span>Tempel dari Clipboard</span>
+                  Tempel dari Clipboard
                 </button>
               </div>
               <Input
                 id="magic-link"
                 value={magicLink}
                 onChange={(event) => setMagicLink(event.target.value)}
-                placeholder="https://alight-creative.firebaseapp.com/..."
+                placeholder="https://alight-creative.firebaseapp.com/…"
                 autoComplete="off"
                 spellCheck={false}
-                className="h-11 rounded-xl font-mono text-xs"
+                aria-describedby="magic-link-help"
+                className="font-mono text-sm"
               />
 
-              {trimmedLink.length > 0 && (
-                <p
-                  className={`flex items-center gap-1.5 text-xs ${
-                    linkLooksLikeUrl ? "text-success" : "text-warning-foreground"
-                  }`}
-                >
-                  <i
-                    className={
-                      linkLooksLikeUrl
-                        ? "fa-solid fa-circle-check text-success"
-                        : "fa-solid fa-triangle-exclamation text-warning"
-                    }
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {linkLooksLikeUrl
-                      ? "Format URL Magic Link terdeteksi valid. Siap diverifikasi."
-                      : "Pastikan yang ditempel adalah URL lengkap diawali https:// (bukan teks 'Sign in to Alight Creative')."}
-                  </span>
-                </p>
-              )}
+              <p
+                id="magic-link-help"
+                className={`min-h-[1lh] text-xs ${
+                  trimmedLink.length === 0
+                    ? "text-ink-muted"
+                    : linkLooksLikeUrl
+                      ? "text-signal"
+                      : "text-warning-foreground"
+                }`}
+              >
+                {trimmedLink.length === 0
+                  ? "Tempel tautan lengkap yang diawali https://"
+                  : linkLooksLikeUrl
+                    ? "Format URL Magic Link terdeteksi valid. Siap diverifikasi."
+                    : "Pastikan yang ditempel adalah URL lengkap diawali https:// (bukan teks ‘Sign in to Alight Creative’)."}
+              </p>
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-3 pt-1">
               <Button
                 type="submit"
                 disabled={!emailValid || trimmedLink.length < 10 || verifyMutation.isPending}
-                className="motion-press gap-2 rounded-xl px-5"
               >
                 {verifyMutation.isPending ? (
                   <>
                     <i className="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true" />
-                    <span>Memverifikasi melalui failover gateway...</span>
+                    <span>Memverifikasi melalui failover gateway…</span>
                   </>
                 ) : (
                   <>
                     <i className="fa-solid fa-shield-halved text-xs" aria-hidden="true" />
-                    <span>Verifikasi &amp; Aktivasi</span>
+                    <span>Verifikasi dan Aktivasi</span>
                   </>
                 )}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => goToStep(4)}
-                className="motion-press rounded-xl"
-              >
+              <Button type="button" variant="outline" onClick={() => goToStep(4)}>
                 Kembali
               </Button>
             </div>
@@ -563,19 +541,14 @@ export function ActivationFlow() {
               !verifyResult.ok &&
               (verifyResult.code === "INVALID_OOB_CODE" ||
                 verifyResult.code === "EXPIRED_OOB_CODE") && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={restartFlow}
-                  className="motion-press w-full gap-2 rounded-xl"
-                >
+                <Button type="button" variant="outline" onClick={restartFlow} className="w-full">
                   <i className="fa-solid fa-rotate-left text-xs" aria-hidden="true" />
                   <span>Ulang dari awal</span>
                 </Button>
               )}
           </form>
         )}
-      </SpotlightSurface>
+      </div>
     </div>
   );
 }

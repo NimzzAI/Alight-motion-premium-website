@@ -225,7 +225,7 @@ function drawRedactedValue(
   theme: ThemePalette,
   strictCensor: boolean,
 ) {
-  ctx.font = "600 18px 'JetBrains Mono', monospace";
+  ctx.font = "600 18px 'IBM Plex Mono', monospace";
   ctx.fillStyle = theme.textPrimary;
 
   const bulletStart = text.indexOf("•");
@@ -262,11 +262,11 @@ function drawRedactedValue(
   ctx.stroke();
   ctx.restore();
 
-  ctx.font = "700 10px 'JetBrains Mono', monospace";
+  ctx.font = "700 10px 'IBM Plex Mono', monospace";
   ctx.fillStyle = theme.accent;
   ctx.fillText("SENSOR", x + prefixWidth + 18, y - 2);
 
-  ctx.font = "600 18px 'JetBrains Mono', monospace";
+  ctx.font = "600 18px 'IBM Plex Mono', monospace";
   ctx.fillStyle = theme.textPrimary;
   ctx.fillText(suffix, x + prefixWidth + blockWidth + 2, y);
 }
@@ -415,11 +415,11 @@ export function renderTestimonialToCanvas(
   ctx.stroke();
 
   ctx.fillStyle = t.textPrimary;
-  ctx.font = "700 22px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+  ctx.font = "700 22px 'Epilogue', 'Epilogue', sans-serif";
   ctx.fillText("ALIGHT MOTION PREMIUM CREATOR", 118, 73);
 
   ctx.fillStyle = t.textMuted;
-  ctx.font = "500 12.5px 'JetBrains Mono', monospace";
+  ctx.font = "500 12.5px 'IBM Plex Mono', monospace";
   ctx.fillText(`SERTIFIKAT AKTIVASI REAL-TIME  ·  REF #${record.id}`, 118, 95);
 
   // Top-Right VIP Status Pill
@@ -440,7 +440,7 @@ export function renderTestimonialToCanvas(
   ctx.arc(badgeX + 20, badgeY + 20, 5, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.font = "700 13px 'JetBrains Mono', monospace";
+  ctx.font = "700 13px 'IBM Plex Mono', monospace";
   ctx.fillText("PRO VIP AKTIF", badgeX + 35, badgeY + 24.5);
 
   // Decorative Keyframe Timeline Divider below Header
@@ -456,7 +456,7 @@ export function renderTestimonialToCanvas(
 
   // 6. Left Column: Redacted Identity Cards
   ctx.fillStyle = t.accent;
-  ctx.font = "600 11.5px 'JetBrains Mono', monospace";
+  ctx.font = "600 11.5px 'IBM Plex Mono', monospace";
   ctx.fillText("◆  IDENTITAS PENGGUNA (SENSOR PRIVASI OTOMATIS)", 52, 154);
 
   const userFields = [
@@ -484,11 +484,11 @@ export function renderTestimonialToCanvas(
     ctx.fill();
 
     ctx.fillStyle = t.textMuted;
-    ctx.font = "500 11px 'JetBrains Mono', monospace";
+    ctx.font = "500 11px 'IBM Plex Mono', monospace";
     ctx.fillText(field.label, 70, cardY + 29);
 
     ctx.fillStyle = t.accent;
-    ctx.font = "600 10px 'JetBrains Mono', monospace";
+    ctx.font = "600 10px 'IBM Plex Mono', monospace";
     const tagW = ctx.measureText(field.tag).width;
     ctx.fillText(field.tag, 52 + cardW - tagW - 18, cardY + 29);
 
@@ -500,7 +500,7 @@ export function renderTestimonialToCanvas(
   const rightW = width - rightX - 52;
 
   ctx.fillStyle = t.accent;
-  ctx.font = "600 11.5px 'JetBrains Mono', monospace";
+  ctx.font = "600 11.5px 'IBM Plex Mono', monospace";
   ctx.fillText("◆  RINCIAN LISENSI & KEANGGOTAAN VIP", rightX, 154);
 
   ctx.fillStyle = t.surface;
@@ -517,11 +517,11 @@ export function renderTestimonialToCanvas(
   ctx.fill();
 
   ctx.fillStyle = t.gold;
-  ctx.font = "700 11px 'JetBrains Mono', monospace";
+  ctx.font = "700 11px 'IBM Plex Mono', monospace";
   ctx.fillText("★  PAKET PREMIUM AKTIF", rightX + 24, 199);
 
   ctx.fillStyle = t.textPrimary;
-  ctx.font = "700 22px 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif";
+  ctx.font = "700 22px 'Epilogue', 'Epilogue', sans-serif";
   ctx.fillText(record.plan, rightX + 24, 230);
 
   // Geometric Verified Stamp Crest (Top-right inside License Card)
@@ -538,7 +538,7 @@ export function renderTestimonialToCanvas(
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = t.accent;
-  ctx.font = "700 9px 'JetBrains Mono', monospace";
+  ctx.font = "700 9px 'IBM Plex Mono', monospace";
   ctx.fillText("PRO", rightX + rightW - 53, 213);
   ctx.restore();
 
@@ -556,11 +556,11 @@ export function renderTestimonialToCanvas(
     const sy = 282 + row * 72;
 
     ctx.fillStyle = t.textMuted;
-    ctx.font = "500 10.5px 'JetBrains Mono', monospace";
+    ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
     ctx.fillText(sp.label, sx, sy);
 
     ctx.fillStyle = sp.highlight ? t.accent : t.textPrimary;
-    ctx.font = "600 14.5px 'JetBrains Mono', monospace";
+    ctx.font = "600 14.5px 'IBM Plex Mono', monospace";
     ctx.fillText(sp.val, sx, sy + 24);
   });
 
@@ -583,7 +583,7 @@ export function renderTestimonialToCanvas(
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = t.textMuted;
-  ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+  ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
   const sigText = "ZERO-PASSWORD · VERIFIED";
   const sigW = ctx.measureText(sigText).width;
   ctx.fillText(sigText, rightX + rightW - 24 - sigW, barY + 15);
@@ -596,11 +596,11 @@ export function renderTestimonialToCanvas(
   ctx.stroke();
 
   ctx.fillStyle = t.textPrimary;
-  ctx.font = "600 13px 'JetBrains Mono', monospace";
+  ctx.font = "600 13px 'IBM Plex Mono', monospace";
   ctx.fillText(`WAKTU AKTIVASI: ${formatWibTime(record.activatedAt)}`, 52, 534);
 
   ctx.fillStyle = t.textMuted;
-  ctx.font = "500 11.5px 'Plus Jakarta Sans', sans-serif";
+  ctx.font = "500 11.5px 'Epilogue', sans-serif";
   ctx.fillText(
     "Seluruh data sensitif pengguna disensor otomatis demi keamanan & privasi akun.",
     52,
@@ -609,7 +609,7 @@ export function renderTestimonialToCanvas(
 
   // Verified Seal Pill Bottom Right
   const sealText = "✦  TERVERIFIKASI STUDIO NIMZZ";
-  ctx.font = "700 11.5px 'JetBrains Mono', monospace";
+  ctx.font = "700 11.5px 'IBM Plex Mono', monospace";
   const sealW = ctx.measureText(sealText).width + 32;
   ctx.fillStyle = t.accentSoft;
   drawRoundedRect(ctx, width - 52 - sealW, 520, sealW, 34, 9);
@@ -647,7 +647,7 @@ export function MiniTestimonialCanvas({
     <canvas
       ref={canvasRef}
       aria-label={`Kartu canvas testimoni aktivasi ${record.maskedEmail}`}
-      className={`block h-auto w-full rounded-xl border border-border shadow-soft ${className}`}
+      className={`block h-auto w-full rounded-md border border-rule ${className}`}
     />
   );
 }
@@ -662,6 +662,10 @@ export function TestimonialCanvasStudio({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [theme, setTheme] = useState<CanvasTheme>(defaultTheme);
   const [strictCensor, setStrictCensor] = useState(false);
+
+  useEffect(() => {
+    setTheme(defaultTheme);
+  }, [defaultTheme]);
 
   const redraw = useCallback(() => {
     const node = canvasRef.current;
@@ -691,17 +695,16 @@ export function TestimonialCanvasStudio({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Theme Selector */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-control border border-rule bg-paper-2 p-1">
           {(Object.keys(THEMES) as CanvasTheme[]).map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setTheme(key)}
-              className={`motion-press rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`motion-press rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-[120ms] ${
                 theme === key
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-ink text-paper"
+                  : "text-ink-2 hover:text-ink"
               }`}
             >
               {THEMES[key].label}
@@ -713,10 +716,10 @@ export function TestimonialCanvasStudio({
           <button
             type="button"
             onClick={() => setStrictCensor((v) => !v)}
-            className={`motion-press inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`motion-press inline-flex min-h-9 items-center gap-2 rounded-control border px-3 py-1.5 text-xs font-semibold transition-colors duration-[120ms] ${
               strictCensor
-                ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-border bg-card text-muted-foreground hover:text-foreground"
+                ? "border-signal bg-signal-soft text-signal-soft-ink"
+                : "border-rule bg-paper-2 text-ink-2 hover:border-ink-2 hover:text-ink"
             }`}
           >
             <i
@@ -726,23 +729,18 @@ export function TestimonialCanvasStudio({
             <span>{strictCensor ? "Sensor Blok Penuh: Aktif" : "Mode Sensor Standar"}</span>
           </button>
 
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleDownloadPng}
-            className="motion-press gap-2 rounded-xl"
-          >
+          <Button type="button" size="sm" onClick={handleDownloadPng}>
             <i className="fa-solid fa-download text-xs" aria-hidden="true" />
             <span>Unduh PNG HD</span>
           </Button>
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-card p-2 shadow-lift sm:p-3">
+      <div className="ink-paper overflow-hidden p-2 sm:p-3">
         <canvas
           ref={canvasRef}
           aria-label={`Canvas bukti aktivasi Alight Motion Pro untuk ${record.maskedEmail}`}
-          className="block h-auto w-full rounded-xl"
+          className="block h-auto w-full rounded-md"
         />
       </div>
     </div>

@@ -23,82 +23,37 @@ function nowClock(): string {
 const INITIAL_MESSAGE: ChatMessage = {
   role: "assistant",
   content:
-    "Halo! Saya **Nimzz AI**, asisten panduan aktivasi Alight Motion Pro.\n\nKalau kamu bingung setelah kirim Magic Link — misalnya mencari email di folder **Spam** atau cara **Salin URL** — tanyakan langsung di sini ya!",
+    "Halo! Saya **Nimzz AI**, asisten panduan aktivasi Alight Motion Pro.\n\nKalau kamu bingung setelah kirim Magic Link, misalnya mencari email di folder **Spam** atau cara **Salin URL**, tanyakan langsung di sini.",
 };
 
 const SUGGESTIONS = [
-  {
-    icon: "fa-solid fa-envelope-open-text",
-    label: "Abis kirim link, terus ngapain?",
-  },
-  {
-    icon: "fa-solid fa-magnifying-glass",
-    label: "Emailnya nggak ketemu di Inbox/Spam",
-  },
-  {
-    icon: "fa-regular fa-clock",
-    label: "Link-nya expired atau error",
-  },
-  {
-    icon: "fa-solid fa-crown",
-    label: "Cara cek Pro setelah aktivasi berhasil",
-  },
+  { label: "Abis kirim link, terus ngapain?" },
+  { label: "Emailnya nggak ketemu di Inbox/Spam" },
+  { label: "Link-nya expired atau error" },
+  { label: "Cara cek Pro setelah aktivasi berhasil" },
 ] as const;
 
 const QUICK_ROUTES = [
-  { to: "/aktivasi", label: "Aktivasi", icon: "fa-solid fa-key" },
-  { to: "/panduan", label: "Panduan", icon: "fa-solid fa-book-open" },
-  { to: "/troubleshooting", label: "Error", icon: "fa-solid fa-screwdriver-wrench" },
-  { to: "/faq", label: "FAQ", icon: "fa-solid fa-circle-question" },
+  { to: "/aktivasi", label: "Aktivasi" },
+  { to: "/panduan", label: "Panduan" },
+  { to: "/troubleshooting", label: "Error" },
+  { to: "/faq", label: "FAQ" },
 ] as const;
 
-function AiCoreEmblem({ spinning = false, className = "h-8 w-8" }: { spinning?: boolean; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <circle cx="18" cy="18" r="16" fill="var(--primary)" fillOpacity="0.12" />
-      <circle
-        cx="18"
-        cy="18"
-        r="13.5"
-        stroke="var(--primary)"
-        strokeOpacity="0.45"
-        strokeWidth="1.2"
-        strokeDasharray="4 4"
-        className={spinning ? "animate-orbit-slow origin-center" : ""}
-      />
-      <g transform="translate(18 18) rotate(45)">
-        <rect
-          x="-5.5"
-          y="-5.5"
-          width="11"
-          height="11"
-          rx="2"
-          fill="var(--card)"
-          stroke="var(--primary)"
-          strokeWidth="1.6"
-        />
-        <rect x="-2.2" y="-2.2" width="4.4" height="4.4" rx="0.8" fill="var(--primary)" />
-      </g>
-    </svg>
-  );
-}
-
 function TypingWaveform() {
-  const delays = [0, 120, 240, 360, 480];
+  const delays = [0, 120, 240, 360];
   return (
     <div className="inline-flex items-center gap-2.5 py-1">
       <div className="flex h-4 items-center gap-1" aria-hidden="true">
         {delays.map((delay) => (
           <span
             key={delay}
-            className="animate-wave-bar h-3.5 w-[3px] origin-center rounded-full bg-primary"
+            className="animate-wave-bar h-3.5 w-[2px] origin-center rounded-full bg-signal"
             style={{ animationDelay: `${delay}ms` }}
           />
         ))}
       </div>
-      <span className="font-mono text-[11px] text-muted-foreground">
-        Nimzz AI sedang menyusun panduan...
-      </span>
+      <span className="text-xs text-ink-muted">Nimzz AI sedang menyusun panduan…</span>
     </div>
   );
 }
@@ -112,6 +67,7 @@ export function NimzzAI() {
   const [streamingText, setStreamingText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -129,7 +85,25 @@ export function NimzzAI() {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     const focusTimer = setTimeout(() => inputRef.current?.focus(), 140);
@@ -262,70 +236,51 @@ export function NimzzAI() {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 z-[var(--z-modal)] bg-[var(--color-scrim)]"
           onClick={() => setIsOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      <div className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-3 lg:bottom-5">
+      <div
+        className={`fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-col items-end gap-3 lg:bottom-5 ${
+          isOpen ? "z-[var(--z-modal)]" : "z-[var(--z-sticky)]"
+        }`}
+      >
         {isOpen && (
           <div
+            ref={dialogRef}
             role="dialog"
+            aria-modal="true"
             aria-label="Asisten Panduan Nimzz AI"
             onClick={(e) => e.stopPropagation()}
-            className={`animate-step-enter flex flex-col overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-lift transition-[width,height] duration-300 ${
+            className={`animate-step-enter ink-float flex flex-col overflow-hidden rounded-xl border border-rule bg-paper ${
               expanded
-                ? "h-[78vh] max-h-[680px] w-[94vw] sm:w-[500px]"
-                : "h-[70vh] max-h-[570px] w-[94vw] sm:w-[400px]"
+                ? "h-[78dvh] max-h-[680px] w-[min(94vw,500px)]"
+                : "h-[70dvh] max-h-[570px] w-[min(94vw,400px)]"
             }`}
           >
-            {/* Rich SVG-Decorated Studio Header */}
-            <div className="relative overflow-hidden border-b border-border bg-surface px-4 py-3.5">
-              <svg
-                className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
-                viewBox="0 0 420 72"
-                fill="none"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M0 58 C 110 46, 190 12, 300 26 C 350 32, 385 52, 420 18"
-                  stroke="var(--primary)"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M0 66 C 140 52, 230 22, 420 42"
-                  stroke="var(--cyan-signal)"
-                  strokeWidth="1"
-                  strokeDasharray="4 6"
-                />
-              </svg>
-
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <AiCoreEmblem spinning={isLoading} className="h-9 w-9 shrink-0" />
+            <div className="border-b border-ink bg-paper-2 px-4 py-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
                   <div>
-                    <h4 className="flex items-center gap-2 font-display text-sm font-semibold leading-none text-foreground">
+                    <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
                       <span>Nimzz AI</span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/15 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-primary">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-                        {isLoading ? "MENGETIK" : "ONLINE"}
+                      <span className="ink-tag ink-tag--in">
+                        {isLoading ? "Mengetik" : "Online"}
                       </span>
-                    </h4>
-                    <p className="mt-1 font-mono text-[10.5px] text-muted-foreground">
-                      Copilot Panduan Aktivasi Real-Time
-                    </p>
+                    </h2>
+                    <p className="mt-0.5 text-xs text-ink-muted">Asisten panduan aktivasi</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setExpanded((v) => !v)}
                     aria-label={expanded ? "Perkecil jendela chat" : "Perluas jendela chat"}
-                    title={expanded ? "Ukuran Standar" : "Perluas Chat"}
-                    className="motion-press hidden rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex"
+                    title={expanded ? "Ukuran standar" : "Perluas chat"}
+                    className="motion-press icon-hit hidden h-10 w-10 items-center justify-center rounded-control text-ink-muted hover:bg-paper-3 hover:text-ink sm:inline-flex"
                   >
                     <i
                       className={`fa-solid ${expanded ? "fa-compress" : "fa-expand"} text-xs`}
@@ -337,7 +292,7 @@ export function NimzzAI() {
                     onClick={handleReset}
                     aria-label="Bersihkan riwayat percakapan"
                     title="Bersihkan riwayat percakapan"
-                    className="motion-press rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="motion-press icon-hit inline-flex h-10 w-10 items-center justify-center rounded-control text-ink-muted hover:bg-paper-3 hover:text-ink"
                   >
                     <i className="fa-regular fa-trash-can text-xs" aria-hidden="true" />
                   </button>
@@ -345,47 +300,40 @@ export function NimzzAI() {
                     type="button"
                     onClick={() => setIsOpen(false)}
                     aria-label="Tutup jendela bantuan"
-                    className="motion-press rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="motion-press icon-hit inline-flex h-10 w-10 items-center justify-center rounded-control text-ink-muted hover:bg-paper-3 hover:text-ink"
                   >
                     <i className="fa-solid fa-xmark text-sm" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
-              {/* Quick Jump Navigation Chips */}
-              <div className="relative z-10 mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5">
                 {QUICK_ROUTES.map((r) => (
                   <Link
                     key={r.to}
                     to={r.to}
                     onClick={() => setIsOpen(false)}
-                    className="motion-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card/90 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/40 hover:text-primary"
+                    className="motion-press inline-flex min-h-9 shrink-0 items-center rounded-control border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink-2 no-underline hover:border-ink-2 hover:text-ink"
                   >
-                    <i className={`${r.icon} text-[10px] text-primary`} aria-hidden="true" />
-                    <span>{r.label}</span>
+                    {r.label}
                   </Link>
                 ))}
               </div>
             </div>
 
-            {/* Messages Viewport */}
-            <div ref={scrollRef} className="bg-studio-dots flex-1 space-y-4 overflow-y-auto px-4 py-4">
+            <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-paper px-4 py-4">
               {messages.map((msg, idx) => {
                 const isUser = msg.role === "user";
                 return (
                   <div
                     key={idx}
-                    className={`animate-fade-up flex items-end gap-2 ${
-                      isUser ? "justify-end" : "justify-start"
-                    }`}
+                    className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                   >
-                    {!isUser && <AiCoreEmblem className="mb-1 h-7 w-7 shrink-0" />}
-
                     <div
-                      className={`group relative max-w-[84%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-2xs ${
+                      className={`max-w-[88%] rounded-control px-3.5 py-2.5 text-sm leading-relaxed ${
                         isUser
-                          ? "rounded-br-sm bg-primary font-medium text-primary-foreground"
-                          : "rounded-bl-sm border border-border bg-card text-foreground"
+                          ? "bg-ink text-paper"
+                          : "border border-rule bg-paper-2 text-ink"
                       }`}
                     >
                       <NimzzAiMarkdown
@@ -395,19 +343,19 @@ export function NimzzAI() {
                       />
 
                       <div
-                        className={`mt-1.5 flex items-center justify-between gap-3 text-[10px] ${
-                          isUser ? "text-primary-foreground/75" : "text-muted-foreground"
+                        className={`mt-1.5 flex items-center justify-between gap-3 text-xs ${
+                          isUser ? "text-paper/75" : "text-ink-muted"
                         }`}
                       >
-                        <span className="font-mono tabular-nums">{msg.ts ?? "Siaga"}</span>
+                        <span className="mono-num">{msg.ts ?? "Siaga"}</span>
                         {!isUser && idx > 0 && (
                           <button
                             type="button"
                             onClick={() => void copyMessage(msg.content)}
-                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-surface hover:text-primary"
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-ink-muted transition-colors duration-[120ms] hover:text-signal"
                             aria-label="Salin jawaban"
                           >
-                            <i className="fa-regular fa-copy text-[10px]" aria-hidden="true" />
+                            <i className="fa-regular fa-copy text-xs" aria-hidden="true" />
                             <span>Salin</span>
                           </button>
                         )}
@@ -418,20 +366,13 @@ export function NimzzAI() {
               })}
 
               {isLoading && (
-                <div className="flex items-end gap-2 justify-start">
-                  <AiCoreEmblem spinning className="mb-1 h-7 w-7 shrink-0" />
-                  <div className="max-w-[84%] rounded-2xl rounded-bl-sm border border-primary/30 bg-card px-3.5 py-2.5 text-[13.5px] leading-relaxed text-foreground shadow-2xs">
+                <div className="flex justify-start">
+                  <div className="max-w-[88%] rounded-control border border-rule bg-paper-2 px-3.5 py-2.5 text-sm leading-relaxed text-ink">
                     {streamingText ? (
-                      <div>
-                        <NimzzAiMarkdown
-                          content={streamingText}
-                          onNavigate={() => setIsOpen(false)}
-                        />
-                        <span
-                          className="ml-1 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-primary align-middle"
-                          aria-hidden="true"
-                        />
-                      </div>
+                      <NimzzAiMarkdown
+                        content={streamingText}
+                        onNavigate={() => setIsOpen(false)}
+                      />
                     ) : (
                       <TypingWaveform />
                     )}
@@ -440,21 +381,17 @@ export function NimzzAI() {
               )}
             </div>
 
-            {/* Guided Prompt Chips (shown when chat is fresh) */}
             {messages.length <= 1 && !isLoading && (
-              <div className="border-t border-border bg-surface/80 px-3.5 py-3">
-                <p className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Pertanyaan Cepat
-                </p>
+              <div className="border-t border-rule bg-paper-2 px-3.5 py-3">
+                <p className="mb-2 text-xs font-semibold text-ink-muted">Pertanyaan cepat</p>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {SUGGESTIONS.map((s) => (
                     <button
                       key={s.label}
                       type="button"
                       onClick={() => void sendMessage(s.label)}
-                      className="motion-press flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-primary/8"
+                      className="motion-press rounded-control border border-rule bg-paper px-3 py-2 text-left text-xs font-semibold text-ink transition-colors duration-[120ms] hover:border-ink-2"
                     >
-                      <i className={`${s.icon} shrink-0 text-[11px] text-primary`} aria-hidden="true" />
                       <span className="line-clamp-1">{s.label}</span>
                     </button>
                   ))}
@@ -462,10 +399,9 @@ export function NimzzAI() {
               </div>
             )}
 
-            {/* Composer Bar */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 border-t border-border bg-card p-3"
+              className="flex items-center gap-2 border-t border-rule bg-paper p-3"
             >
               <input
                 ref={inputRef}
@@ -473,10 +409,10 @@ export function NimzzAI() {
                 aria-label="Tulis pertanyaan untuk Nimzz AI"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={isLoading ? "Sedang menjawab..." : "Tanya apa saja soal aktivasi..."}
+                placeholder={isLoading ? "Sedang menjawab…" : "Tanya soal aktivasi…"}
                 disabled={isLoading}
                 maxLength={1000}
-                className="h-10 flex-1 rounded-xl border border-input bg-surface/75 px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none"
+                className="min-h-11 flex-1 rounded-control border border-ink-muted bg-paper px-3.5 text-base text-ink outline-2 outline-transparent -outline-offset-[3px] placeholder:text-ink-muted focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm"
               />
               {isLoading ? (
                 <Button
@@ -484,7 +420,7 @@ export function NimzzAI() {
                   size="icon"
                   variant="destructive"
                   onClick={stopStreaming}
-                  className="motion-press h-10 w-10 shrink-0 rounded-xl"
+                  className="h-11 w-11 shrink-0"
                   aria-label="Hentikan jawaban"
                   title="Hentikan jawaban"
                 >
@@ -494,7 +430,7 @@ export function NimzzAI() {
                 <Button
                   type="submit"
                   size="icon"
-                  className="motion-press h-10 w-10 shrink-0 rounded-xl"
+                  className="h-11 w-11 shrink-0"
                   disabled={!input.trim()}
                   aria-label="Kirim pesan"
                 >
@@ -505,33 +441,18 @@ export function NimzzAI() {
           </div>
         )}
 
-        {/* Upgraded Floating Studio AI Launcher */}
         <button
           type="button"
           onClick={() => setIsOpen((v) => !v)}
           aria-expanded={isOpen}
           aria-label={isOpen ? "Tutup asisten Nimzz AI" : "Buka asisten Nimzz AI"}
-          className="motion-press group relative flex h-12 items-center gap-2.5 overflow-hidden rounded-2xl border border-primary/45 bg-card px-4 text-xs font-semibold text-foreground shadow-lift hover:border-primary"
+          className="motion-press ink-float inline-flex min-h-12 items-center gap-2.5 rounded-control border border-ink bg-ink px-4 text-sm font-semibold text-paper hover:bg-ink-2"
         >
-          <span
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/15 via-transparent to-cyan-signal/12 opacity-80 transition-opacity group-hover:opacity-100"
+          <i
+            className={`fa-solid ${isOpen ? "fa-xmark" : "fa-comment-dots"} text-sm`}
             aria-hidden="true"
           />
-          <span className="relative flex h-6 w-6 items-center justify-center">
-            {!isOpen && (
-              <span className="animate-pulse-ring absolute inset-0 rounded-full bg-primary/50" />
-            )}
-            <i
-              className={`fa-solid ${isOpen ? "fa-xmark" : "fa-sparkles"} relative text-sm text-primary`}
-              aria-hidden="true"
-            />
-          </span>
-          <span className="relative">{isOpen ? "Tutup Bantuan" : "Nimzz AI"}</span>
-          {!isOpen && (
-            <span className="relative rounded-md bg-primary px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-primary-foreground">
-              LIVE
-            </span>
-          )}
+          <span>{isOpen ? "Tutup Bantuan" : "Nimzz AI"}</span>
         </button>
       </div>
     </>

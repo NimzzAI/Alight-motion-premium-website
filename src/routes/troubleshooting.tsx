@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { ApiStatusCard } from "@/components/site/ApiStatusCard";
-import { Reveal, SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { PageHeader } from "@/components/site/PageHeader";
 import {
   Accordion,
@@ -9,7 +8,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { buildPageSeo } from "@/config/site";
 
 const description =
@@ -27,14 +25,13 @@ export const Route = createFileRoute("/troubleshooting")({
 
 const problems: {
   title: string;
-  icon: string;
+  isCode?: boolean;
   meaning?: string;
   steps?: string[];
   solution?: string;
 }[] = [
   {
     title: "Email tidak masuk",
-    icon: "fa-solid fa-envelope",
     steps: [
       "Periksa koneksi internet.",
       "Pastikan email yang kamu masukkan benar.",
@@ -46,31 +43,30 @@ const problems: {
   },
   {
     title: "INVALID_EMAIL",
-    icon: "fa-solid fa-at",
+    isCode: true,
     meaning: "Artinya format email tidak valid.",
     solution: "Pastikan email memiliki format yang benar. Contoh: nama@gmail.com",
   },
   {
     title: "INVALID_OOB_CODE",
-    icon: "fa-solid fa-link-slash",
+    isCode: true,
     meaning: "Artinya link tidak valid atau sudah tidak dapat digunakan.",
     solution: "Minta link baru melalui proses pengiriman email.",
   },
   {
     title: "EXPIRED_OOB_CODE",
-    icon: "fa-regular fa-clock",
+    isCode: true,
     meaning: "Artinya link sudah kedaluwarsa.",
     solution: "Kirim link baru dan gunakan link tersebut sebelum masa berlakunya habis.",
   },
   {
     title: "TOO_MANY_ATTEMPTS",
-    icon: "fa-solid fa-gauge-high",
+    isCode: true,
     meaning: "Artinya terlalu banyak percobaan dalam waktu tertentu.",
     solution: "Tunggu beberapa saat sebelum mencoba lagi. Jangan melakukan spam request.",
   },
   {
     title: "API Offline",
-    icon: "fa-solid fa-plug-circle-xmark",
     meaning: "Artinya seluruh node server aktivasi sedang tidak dapat dihubungi.",
     steps: [
       "Periksa koneksi internet.",
@@ -80,7 +76,6 @@ const problems: {
   },
   {
     title: "Aktivasi gagal",
-    icon: "fa-solid fa-arrows-rotate",
     meaning:
       "Verifikasi link dan proses aktivasi dapat merupakan dua tahap yang berbeda, jadi link bisa valid walaupun aktivasi belum selesai.",
     solution:
@@ -90,86 +85,68 @@ const problems: {
 
 function TroubleshootingPage() {
   return (
-    <section className="container-page pt-8 pb-12 sm:pt-12">
+    <section className="container-page pt-10 pb-16 sm:pt-14 sm:pb-24">
       <PageHeader
-        index="BANTUAN"
-        label="Direktori Kode Error & Solusi"
-        detail="7 Kendala Umum"
         title="Mengalami Masalah?"
         description="Temukan kode error atau kendala yang kamu alami pada daftar di bawah, lalu ikuti langkah penyelesaiannya."
         actions={
-          <Button asChild variant="outline" className="motion-press gap-2 rounded-xl">
-            <Link to="/faq">
-              <i className="fa-solid fa-circle-question text-xs text-primary" aria-hidden="true" />
-              <span>Buka FAQ</span>
-            </Link>
-          </Button>
+          <Link to="/faq" className="ink-btn">
+            Buka FAQ
+          </Link>
         }
       />
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
-        <Reveal>
-          <SpotlightSurface className="px-6 py-2" interactive={false}>
-            <Accordion type="single" collapsible className="w-full">
-              {problems.map((problem, index) => (
-                <AccordionItem key={problem.title} value={problem.title}>
-                  <AccordionTrigger className="py-4 text-left text-sm font-semibold hover:no-underline sm:text-base">
-                    <span className="flex items-center gap-3">
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/25 bg-primary/10 font-mono text-[11px] font-semibold text-primary tabular-nums">
-                        0{index + 1}
-                      </span>
-                      <i
-                        className={`${problem.icon} w-4 text-center text-xs text-muted-foreground`}
-                        aria-hidden="true"
-                      />
-                      <span>{problem.title}</span>
+      <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="border-t border-ink">
+          <Accordion type="single" collapsible className="w-full">
+            {problems.map((problem, index) => (
+              <AccordionItem key={problem.title} value={problem.title} className="border-rule">
+                <AccordionTrigger className="py-5 text-left text-base font-semibold text-ink hover:text-signal hover:no-underline">
+                  <span className="flex items-baseline gap-4">
+                    <span className="mono-num text-xs text-ink-muted">0{index + 1}</span>
+                    <span className={problem.isCode ? "font-mono text-sm" : ""}>
+                      {problem.title}
                     </span>
-                  </AccordionTrigger>
-                  <AccordionContent className="space-y-3 pb-5 pl-0 text-sm leading-relaxed text-muted-foreground sm:pl-12">
-                    {problem.meaning && <p>{problem.meaning}</p>}
-                    {problem.steps && (
-                      <ol className="space-y-1.5 rounded-xl border border-border bg-surface/55 p-4">
-                        {problem.steps.map((step, idx) => (
-                          <li key={step}>
-                            {idx + 1}. {step}
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                    {problem.solution && (
-                      <p className="rounded-xl border border-border bg-surface p-3.5 text-foreground">
-                        {problem.solution}
-                      </p>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </SpotlightSurface>
-        </Reveal>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-3 pb-6 pl-0 text-sm leading-relaxed text-ink-2 sm:pl-9">
+                  {problem.meaning && <p>{problem.meaning}</p>}
+                  {problem.steps && (
+                    <ol className="ink-ruled text-sm text-ink-2">
+                      {problem.steps.map((step, idx) => (
+                        <li key={step} className="py-2">
+                          {idx + 1}. {step}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {problem.solution && (
+                    <p className="rounded-control border border-rule bg-paper-2 p-4 text-ink">
+                      {problem.solution}
+                    </p>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
 
-        <Reveal delay={100} className="space-y-4">
+        <aside className="space-y-5">
           <ApiStatusCard />
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button asChild variant="outline" className="motion-press w-full gap-2 rounded-xl text-xs">
-              <Link to="/faq">
-                <i className="fa-solid fa-circle-question text-xs text-primary" aria-hidden="true" />
-                <span>Baca FAQ</span>
-              </Link>
-            </Button>
-            <Button asChild className="motion-press w-full gap-2 rounded-xl text-xs">
-              <Link to="/aktivasi">
-                <i className="fa-solid fa-bolt text-xs" aria-hidden="true" />
-                <span>Coba Lagi</span>
-              </Link>
-            </Button>
+          <div className="flex gap-3">
+            <Link to="/faq" className="ink-btn flex-1">
+              Baca FAQ
+            </Link>
+            <Link to="/aktivasi" className="ink-btn ink-btn--primary flex-1">
+              Coba Lagi
+            </Link>
           </div>
 
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-ink-muted">
             Website ini tidak pernah menampilkan token, secret, atau credential internal apa pun.
           </p>
-        </Reveal>
+        </aside>
       </div>
     </section>
   );

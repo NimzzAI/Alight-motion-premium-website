@@ -29,7 +29,7 @@ function renderInline(text: string, onNavigate?: () => void): ReactNode[] {
     const token = match[0];
     if (token.startsWith("**") && token.endsWith("**")) {
       tokens.push(
-        <strong key={key++} className="font-semibold text-foreground">
+        <strong key={key++} className="font-semibold text-ink">
           {token.slice(2, -2)}
         </strong>,
       );
@@ -37,7 +37,7 @@ function renderInline(text: string, onNavigate?: () => void): ReactNode[] {
       tokens.push(
         <code
           key={key++}
-          className="rounded-md border border-border bg-background/80 px-1.5 py-0.5 font-mono text-[11.5px] text-primary"
+          className="rounded border border-rule bg-paper px-1.5 py-0.5 font-mono text-xs text-ink"
         >
           {token.slice(1, -1)}
         </code>,
@@ -53,10 +53,9 @@ function renderInline(text: string, onNavigate?: () => void): ReactNode[] {
               key={key++}
               to={href as "/"}
               onClick={onNavigate}
-              className="inline-flex items-center gap-1 rounded-md border border-primary/35 bg-primary/12 px-1.5 py-0.5 text-xs font-semibold text-primary underline-offset-2 hover:bg-primary/20 hover:underline"
+              className="ink-link text-xs"
             >
-              <span>{label}</span>
-              <i className="fa-solid fa-arrow-right text-[9px]" aria-hidden="true" />
+              {label}
             </Link>,
           );
         } else if (/^https?:\/\//i.test(href)) {
@@ -66,7 +65,7 @@ function renderInline(text: string, onNavigate?: () => void): ReactNode[] {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-primary underline underline-offset-2 hover:opacity-85"
+              className="ink-link"
             >
               {label}
             </a>,
@@ -97,11 +96,7 @@ export function NimzzAiMarkdown({
   onNavigate?: () => void;
 }) {
   if (isUser) {
-    return (
-      <div className="space-y-1.5 whitespace-pre-wrap break-words">
-        {content}
-      </div>
-    );
+    return <div className="space-y-1.5 whitespace-pre-wrap break-words">{content}</div>;
   }
 
   const lines = content.split("\n");
@@ -118,8 +113,8 @@ export function NimzzAiMarkdown({
         if (numbered) {
           return (
             <div key={idx} className="flex items-start gap-2.5 py-0.5">
-              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/12 font-mono text-[10px] font-bold text-primary tabular-nums">
-                {numbered[1]}
+              <span className="mono-num mt-0.5 shrink-0 text-xs font-medium text-signal">
+                {numbered[1]}.
               </span>
               <p className="min-w-0 flex-1 leading-relaxed">
                 {renderInline(numbered[2] ?? "", onNavigate)}
@@ -131,9 +126,9 @@ export function NimzzAiMarkdown({
         const bullet = /^[-•*]\s+(.*)$/.exec(trimmed);
         if (bullet) {
           return (
-            <div key={idx} className="flex items-start gap-2 py-0.5">
+            <div key={idx} className="flex items-start gap-2.5 py-0.5">
               <span
-                className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 rounded-[1px] bg-primary"
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-muted"
                 aria-hidden="true"
               />
               <p className="min-w-0 flex-1 leading-relaxed">

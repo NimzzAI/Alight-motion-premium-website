@@ -11,7 +11,7 @@ export const STEP_META: Record<Step, { title: string; short: string; icon: strin
   3: { title: "Cek Email", short: "Cek Email", icon: "fa-solid fa-inbox" },
   4: { title: "Salin Magic Link", short: "Salin Link", icon: "fa-solid fa-link" },
   5: {
-    title: "Masukkan Magic Link & Verifikasi",
+    title: "Masukkan Magic Link dan Verifikasi",
     short: "Verifikasi",
     icon: "fa-solid fa-shield-halved",
   },
@@ -31,15 +31,15 @@ export function Notice({
   children: ReactNode;
 }) {
   const toneClass = {
-    info: "border-primary/25 bg-primary/[0.05] text-foreground",
-    success: "border-success/30 bg-success/[0.07] text-foreground",
-    warning: "border-warning/35 bg-warning/10 text-warning-foreground",
-    error: "border-destructive/35 bg-destructive/8 text-destructive",
+    info: "border-rule bg-paper-2 text-ink-2",
+    success: "border-signal bg-signal-soft text-signal-soft-ink",
+    warning: "border-warning bg-[var(--color-warning-soft)] text-warning-foreground",
+    error: "border-destructive bg-[var(--color-error-soft)] text-destructive-foreground",
   }[tone];
 
   const icon = {
-    info: "fa-solid fa-circle-info text-primary",
-    success: "fa-solid fa-circle-check text-success",
+    info: "fa-solid fa-circle-info text-ink",
+    success: "fa-solid fa-circle-check text-signal",
     warning: "fa-solid fa-triangle-exclamation text-warning",
     error: "fa-solid fa-circle-exclamation text-destructive",
   }[tone];
@@ -47,7 +47,7 @@ export function Notice({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex gap-3 rounded-xl border p-3.5 text-xs leading-relaxed sm:text-sm ${toneClass}`}
+      className={`flex gap-3 rounded-control border p-4 text-sm leading-relaxed ${toneClass}`}
     >
       <i className={`${icon} mt-0.5 shrink-0`} aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
@@ -67,23 +67,23 @@ export function CountdownBanner({
 
   return (
     <div
-      className={`overflow-hidden rounded-xl border p-4 text-xs sm:text-sm ${
+      className={`rounded-control border p-4 text-sm ${
         linkExpired
-          ? "border-destructive/40 bg-destructive/8 text-destructive"
+          ? "border-destructive bg-[var(--color-error-soft)] text-destructive-foreground"
           : urgent
-            ? "border-warning/40 bg-warning/10 text-warning-foreground"
-            : "border-border bg-surface text-foreground"
+            ? "border-warning bg-[var(--color-warning-soft)] text-warning-foreground"
+            : "border-rule bg-paper-2 text-ink"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2.5 font-medium">
+        <span className="flex items-center gap-2.5 font-semibold">
           <i
             className={
               linkExpired
                 ? "fa-solid fa-circle-exclamation text-destructive"
                 : urgent
                   ? "fa-solid fa-hourglass-half text-warning"
-                  : "fa-regular fa-clock text-primary"
+                  : "fa-regular fa-clock text-signal"
             }
             aria-hidden="true"
           />
@@ -95,10 +95,10 @@ export function CountdownBanner({
         </span>
         {!linkExpired && (
           <span
-            className={`rounded-md border px-2 py-0.5 font-mono text-sm font-semibold tabular-nums ${
+            className={`mono-num rounded-md border px-2.5 py-0.5 text-sm font-medium ${
               urgent
-                ? "border-warning/40 bg-card text-warning-foreground"
-                : "border-primary/25 bg-card text-primary"
+                ? "border-warning bg-paper text-warning-foreground"
+                : "border-rule bg-paper text-ink"
             }`}
           >
             {formatCountdown(secondsLeft)}
@@ -106,10 +106,10 @@ export function CountdownBanner({
         )}
       </div>
       {!linkExpired && (
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-border">
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-rule">
           <div
             className={`h-full w-full origin-left transition-transform duration-500 ease-linear ${
-              urgent ? "bg-warning" : "bg-primary"
+              urgent ? "bg-warning" : "bg-signal"
             }`}
             style={{ transform: `scaleX(${progress})` }}
           />

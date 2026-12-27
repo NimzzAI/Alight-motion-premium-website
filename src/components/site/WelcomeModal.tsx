@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -62,8 +61,8 @@ export function WelcomeModal() {
         if (!next) dismiss();
       }}
     >
-      <DialogContent className="max-w-md gap-0 overflow-hidden rounded-2xl border border-border p-0 shadow-lift">
-        <div className="relative h-44 w-full bg-surface">
+      <DialogContent className="ink-float max-w-md gap-0 overflow-hidden rounded-card border border-rule bg-paper p-0">
+        <div className="relative aspect-[16/9] w-full border-b border-rule bg-paper-2">
           <img
             src={siteConfig.thumbnail}
             alt="Ilustrasi Alight Motion Premium Creator"
@@ -72,31 +71,14 @@ export function WelcomeModal() {
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-          <div className="absolute bottom-4 left-6 flex items-center gap-3">
-            <img
-              src={siteConfig.logo}
-              alt="Logo Alight Motion Creator"
-              width={44}
-              height={44}
-              referrerPolicy="no-referrer"
-              className="h-11 w-11 rounded-xl border border-white/25 object-cover shadow-md"
-            />
-            <div>
-              <p className="font-mono text-[10px] tracking-wider text-white/80 uppercase">
-                Informasi Layanan
-              </p>
-              <p className="font-display text-sm font-semibold text-white">{siteConfig.siteName}</p>
-            </div>
-          </div>
         </div>
 
         <div className="p-6">
           <DialogHeader>
-            <DialogTitle className="text-left text-lg leading-snug">
+            <DialogTitle className="text-left font-display text-xl font-bold text-ink">
               Utilitas Aktivasi Komunitas oleh Nimzz
             </DialogTitle>
-            <DialogDescription className="space-y-2.5 pt-2 text-left text-sm leading-relaxed">
+            <DialogDescription className="space-y-2.5 pt-2 text-left text-sm leading-relaxed text-ink-2">
               <span className="block">
                 Layanan ini dirancang sepenuhnya gratis untuk komunitas kreator dan dilarang keras
                 untuk diperjualbelikan kembali.
@@ -108,28 +90,22 @@ export function WelcomeModal() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4 font-mono text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5 text-foreground">
-              <i className="fa-solid fa-check text-success" aria-hidden="true" />
-              100% Gratis
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Unofficial</span>
-            <span aria-hidden="true">·</span>
-            <span>3-Tier Failover</span>
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+            <span className="ink-tag ink-tag--in">Gratis</span>
+            <span className="ink-tag ink-tag--out">Unofficial</span>
+            <span className="ink-tag ink-tag--out">3-Tier Failover</span>
           </div>
 
-          <div className="mt-6 flex gap-2.5">
+          <div className="mt-6 flex gap-3">
             <DialogClose asChild>
-              <Button asChild className="motion-press flex-1 gap-2 rounded-xl">
+              <Button asChild className="flex-1">
                 <Link to="/aktivasi" onClick={dismiss}>
-                  <KeyframeDiamondIcon className="h-3.5 w-3.5" />
-                  <span>Mulai Aktivasi</span>
+                  Mulai Aktivasi
                 </Link>
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button variant="outline" className="motion-press rounded-xl" onClick={dismiss}>
+              <Button type="button" variant="outline" onClick={dismiss}>
                 Tutup
               </Button>
             </DialogClose>

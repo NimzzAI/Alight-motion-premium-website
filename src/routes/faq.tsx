@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { Reveal, SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { PageHeader } from "@/components/site/PageHeader";
 import {
   Accordion,
@@ -8,7 +7,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { buildPageSeo } from "@/config/site";
 
 const description =
@@ -75,44 +73,51 @@ export const Route = createFileRoute("/faq")({
 
 function FaqPage() {
   return (
-    <section className="container-page pt-8 pb-12 sm:pt-12">
+    <section className="container-page pt-10 pb-16 sm:pt-14 sm:pb-24">
       <PageHeader
-        index="TANYA JAWAB"
-        label="Pertanyaan yang Sering Diajukan"
-        detail="7 Topik Utama"
         title="Pertanyaan Umum (FAQ)"
-        description="Jawaban ringkas untuk pertanyaan yang paling sering diajukan oleh pengguna baru sebelum memulai proses aktivasi."
+        description="Jawaban ringkas untuk pertanyaan yang paling sering diajukan sebelum memulai proses aktivasi."
         actions={
-          <Button asChild variant="outline" className="motion-press gap-2 rounded-xl">
-            <Link to="/troubleshooting">
-              <i className="fa-solid fa-screwdriver-wrench text-xs text-primary" aria-hidden="true" />
-              <span>Lihat Solusi Error</span>
-            </Link>
-          </Button>
+          <Link to="/troubleshooting" className="ink-btn">
+            Lihat Solusi Error
+          </Link>
         }
       />
 
-      <Reveal delay={80} className="mt-8">
-        <SpotlightSurface className="px-6 py-2" interactive={false}>
+      <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div className="space-y-4">
+          <p className="text-base leading-relaxed text-ink-2">
+            Masih menemui kendala teknis saat menyalin tautan atau memverifikasi email? Cek daftar
+            kode error atau langsung mulai dari halaman aktivasi.
+          </p>
+          <div className="flex flex-col items-start gap-2.5 pt-1 text-sm">
+            <Link to="/aktivasi" className="ink-link">
+              Buka Konsol Aktivasi
+            </Link>
+            <Link to="/panduan" className="ink-link">
+              Baca Panduan Bergambar
+            </Link>
+          </div>
+        </div>
+
+        <div className="border-t border-ink">
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((faq, index) => (
-              <AccordionItem key={faq.q} value={faq.q}>
-                <AccordionTrigger className="py-4 text-left text-sm font-semibold hover:no-underline sm:text-base">
-                  <span className="flex items-center gap-3.5">
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/25 bg-primary/10 font-mono text-[11px] font-semibold text-primary tabular-nums">
-                      0{index + 1}
-                    </span>
+              <AccordionItem key={faq.q} value={faq.q} className="border-rule">
+                <AccordionTrigger className="py-5 text-left text-base font-semibold text-ink hover:text-signal hover:no-underline">
+                  <span className="flex items-baseline gap-4">
+                    <span className="mono-num text-xs text-ink-muted">0{index + 1}</span>
                     <span>{faq.q}</span>
                   </span>
                 </AccordionTrigger>
-                <AccordionContent className="pb-5 pl-9 text-sm leading-relaxed text-muted-foreground">
+                <AccordionContent className="pb-6 pl-0 text-sm leading-relaxed text-ink-2 sm:pl-9">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
-        </SpotlightSurface>
-      </Reveal>
+        </div>
+      </div>
     </section>
   );
 }

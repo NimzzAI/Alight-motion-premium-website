@@ -4,9 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { toast } from "sonner";
 
-import { Reveal, SectionIndex, SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { PageHeader } from "@/components/site/PageHeader";
-import { KeyframeDiamondIcon } from "@/components/site/StudioDecor";
 import {
   MiniTestimonialCanvas,
   TestimonialCanvasStudio,
@@ -45,14 +43,14 @@ function formatRelativeTime(iso: string, nowMs: number): string {
 }
 
 const BOARD_POSITIONS = [
-  { x: 24, y: 24, rotate: -0.6 },
-  { x: 470, y: 32, rotate: 0.7 },
-  { x: 916, y: 24, rotate: -0.5 },
-  { x: 48, y: 315, rotate: 0.5 },
-  { x: 492, y: 322, rotate: -0.8 },
-  { x: 936, y: 312, rotate: 0.6 },
-  { x: 28, y: 605, rotate: -0.4 },
-  { x: 478, y: 610, rotate: 0.5 },
+  { x: 24, y: 24, rotate: 0 },
+  { x: 468, y: 28, rotate: 0 },
+  { x: 912, y: 24, rotate: 0 },
+  { x: 40, y: 312, rotate: 0 },
+  { x: 484, y: 316, rotate: 0 },
+  { x: 928, y: 312, rotate: 0 },
+  { x: 24, y: 600, rotate: 0 },
+  { x: 468, y: 604, rotate: 0 },
 ];
 
 function TestimoniPage() {
@@ -61,7 +59,7 @@ function TestimoniPage() {
   const triggerSimulate = useServerFn(simulateLiveTestimonial);
 
   const [viewMode, setViewMode] = useState<"board" | "grid">("board");
-  const [boardTheme, setBoardTheme] = useState<CanvasTheme>("emerald");
+  const [boardTheme, setBoardTheme] = useState<CanvasTheme>("alabaster");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sseConnected, setSseConnected] = useState(false);
   const [justArrivedId, setJustArrivedId] = useState<string | null>(null);
@@ -79,17 +77,16 @@ function TestimoniPage() {
     staleTime: 3000,
   });
 
-  // Live relative clock tick every 10 seconds
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 10000);
     return () => clearInterval(timer);
   }, []);
 
-  // Genuine Real-Time Server-Sent Events (SSE) subscription
   useEffect(() => {
     if (typeof window === "undefined" || typeof EventSource === "undefined") return;
 
     const es = new EventSource("/api/testimonials-stream");
+    let arriveTimer: ReturnType<typeof setTimeout> | null = null;
 
     es.onopen = () => setSseConnected(true);
     es.onerror = () => setSseConnected(false);
@@ -128,7 +125,8 @@ function TestimoniPage() {
         setJustArrivedId(payload.record.id);
         setNowMs(Date.now());
         toast.success(`Aktivasi real-time baru: ${payload.record.maskedEmail}`);
-        setTimeout(() => {
+        if (arriveTimer) clearTimeout(arriveTimer);
+        arriveTimer = setTimeout(() => {
           setJustArrivedId((curr) => (curr === payload.record.id ? null : curr));
         }, 4500);
       } catch {
@@ -140,6 +138,7 @@ function TestimoniPage() {
     es.addEventListener("activation", onActivation as EventListener);
 
     return () => {
+      if (arriveTimer) clearTimeout(arriveTimer);
       es.removeEventListener("init", onInit as EventListener);
       es.removeEventListener("activation", onActivation as EventListener);
       es.close();
@@ -199,276 +198,231 @@ function TestimoniPage() {
   }
 
   return (
-    <section className="container-page pt-8 pb-16 sm:pt-12">
+    <section className="container-page pt-10 pb-16 sm:pt-14 sm:pb-24">
       <PageHeader
-        index="LIVE CANVAS"
-        label="Stream Aktivasi Real-Time"
-        detail={sseConnected ? "SSE Live Terhubung" : "Auto-Sync Aktif"}
         title="Canvas Testimoni Aktivasi"
-        description="Setiap aktivasi Alight Motion Pro yang berhasil langsung mengalir secara real-time (SSE) dan digambarkan ke kartu HTML5 Canvas HD. Seluruh data sensitif pengguna disensor otomatis demi privasi."
+        description="Setiap aktivasi Alight Motion Pro yang berhasil mengalir secara real-time (SSE) dan digambarkan ke kartu HTML5 Canvas HD dengan sensor privasi otomatis."
         actions={
           <>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => simulateMutation.mutate()}
               disabled={simulateMutation.isPending}
-              className="motion-press gap-2 rounded-xl"
             >
               <i
                 className={
                   simulateMutation.isPending
                     ? "fa-solid fa-spinner fa-spin text-xs"
-                    : "fa-solid fa-bolt text-xs text-primary"
+                    : "fa-solid fa-bolt text-xs text-signal"
                 }
                 aria-hidden="true"
               />
               <span>Uji Stream Real-Time</span>
             </Button>
 
-            <Button asChild size="sm" className="motion-press gap-2 rounded-xl">
-              <Link to="/aktivasi">
-                <KeyframeDiamondIcon className="h-3.5 w-3.5" />
-                <span>Aktivasi Akun Kamu</span>
-              </Link>
-            </Button>
+            <Link to="/aktivasi" className="ink-btn ink-btn--primary">
+              Aktivasi Akun Kamu
+            </Link>
           </>
         }
       />
 
-      {/* Live SSE Telemetry Bar */}
-      <Reveal className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-3.5 text-xs shadow-soft">
-          <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-            <span className="inline-flex items-center gap-2 font-medium text-foreground">
-              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                <span className="animate-pulse-ring absolute inset-0 rounded-full bg-success" />
-                <span className="relative h-2.5 w-2.5 rounded-full bg-success" />
-              </span>
-              <span>
-                {sseConnected
-                  ? "LIVE SSE Real-Time Terhubung"
-                  : "Sinkronisasi Otomatis Aktif (5 dtk)"}
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-border">
-              ·
-            </span>
-            <span className="font-mono text-primary tabular-nums">
-              Total Tercatat: {feedQuery.data?.totalCount ?? "—"} Aktivasi
-            </span>
-            <span aria-hidden="true" className="text-border">
-              ·
-            </span>
-            <span>Proteksi PII Otomatis</span>
-          </div>
-
-          {/* View Mode Switcher */}
-          <div className="flex items-center gap-1 rounded-xl border border-border bg-surface p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("board")}
-              className={`motion-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                viewMode === "board"
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <i className="fa-solid fa-vector-square text-[11px]" aria-hidden="true" />
-              <span>Papan Canvas</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("grid")}
-              className={`motion-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                viewMode === "grid"
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <i className="fa-solid fa-table-cells-large text-[11px]" aria-hidden="true" />
-              <span>Galeri Kartu</span>
-            </button>
-          </div>
+      {/* Live SSE Status Bar & Mode Switcher */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5 text-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={sseConnected ? "ink-tag ink-tag--in" : "ink-tag ink-tag--out"}>
+            {sseConnected ? "SSE real-time terhubung" : "Sinkronisasi otomatis (5 detik)"}
+          </span>
+          <span className="text-ink-2">
+            Total tercatat:{" "}
+            <strong className="mono-num font-semibold text-ink">
+              {feedQuery.data?.totalCount ?? "0"}
+            </strong>{" "}
+            aktivasi
+          </span>
+          <span className="text-ink-muted">Proteksi PII aktif</span>
         </div>
-      </Reveal>
+
+        <div className="inline-flex items-center gap-1 rounded-control border border-rule bg-paper-2 p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode("board")}
+            className={`motion-press rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-[120ms] ${
+              viewMode === "board"
+                ? "bg-ink text-paper"
+                : "text-ink-2 hover:text-ink"
+            }`}
+          >
+            Papan Canvas
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={`motion-press rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-[120ms] ${
+              viewMode === "grid"
+                ? "bg-ink text-paper"
+                : "text-ink-2 hover:text-ink"
+            }`}
+          >
+            Galeri Kartu
+          </button>
+        </div>
+      </div>
 
       {/* Interactive Spatial Canvas Board Mode */}
       {viewMode === "board" && (
-        <Reveal className="mt-6">
-          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lift">
-            {/* Canvas Board Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/75 px-4 py-3 text-xs">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <i className="fa-solid fa-hand-pointer text-primary" aria-hidden="true" />
-                <span>
-                  Geser (drag) area kanvas untuk menjelajahi kartu bukti aktivasi, atau klik kartu
-                  untuk memperbesar di Studio HD.
-                </span>
+        <div className="ink-paper mt-6 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3 text-xs">
+            <p className="text-ink-2">
+              Geser (drag) area kanvas untuk menjelajahi kartu bukti aktivasi, atau klik kartu untuk
+              membuka Studio HD.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-1 rounded-control border border-rule bg-paper p-1">
+                {(["alabaster", "emerald", "aurora", "blueprint"] as CanvasTheme[]).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setBoardTheme(t)}
+                    className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors duration-[120ms] ${
+                      boardTheme === t ? "bg-ink text-paper" : "text-ink-2 hover:text-ink"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1">
-                  {(["emerald", "aurora", "blueprint", "alabaster"] as CanvasTheme[]).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setBoardTheme(t)}
-                      className={`rounded-lg px-2 py-0.5 text-[11px] font-medium capitalize transition-colors ${
-                        boardTheme === t
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-1 rounded-xl border border-border bg-card px-2 py-1 font-mono text-[11px] text-foreground tabular-nums">
-                  <button
-                    type="button"
-                    onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}
-                    className="px-1.5 text-muted-foreground hover:text-foreground"
-                    aria-label="Perkecil kanvas"
-                  >
-                    <i className="fa-solid fa-minus" aria-hidden="true" />
-                  </button>
-                  <span className="px-1">{Math.round(zoom * 100)}%</span>
-                  <button
-                    type="button"
-                    onClick={() => setZoom((z) => Math.min(1.25, +(z + 0.1).toFixed(2)))}
-                    className="px-1.5 text-muted-foreground hover:text-foreground"
-                    aria-label="Perbesar kanvas"
-                  >
-                    <i className="fa-solid fa-plus" aria-hidden="true" />
-                  </button>
-                </div>
-
+              <div className="inline-flex items-center gap-1 rounded-control border border-rule bg-paper px-1.5 py-1 text-xs text-ink">
                 <button
                   type="button"
-                  onClick={resetCanvasViewport}
-                  className="motion-press rounded-xl border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                  onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}
+                  className="icon-hit inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-paper-2 hover:text-ink"
+                  aria-label="Perkecil kanvas"
                 >
-                  <i className="fa-solid fa-compress mr-1" aria-hidden="true" />
-                  Reset
+                  <i className="fa-solid fa-minus" aria-hidden="true" />
+                </button>
+                <span className="mono-num px-1.5">{Math.round(zoom * 100)}%</span>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(1.25, +(z + 0.1).toFixed(2)))}
+                  className="icon-hit inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-paper-2 hover:text-ink"
+                  aria-label="Perbesar kanvas"
+                >
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
                 </button>
               </div>
-            </div>
 
-            {/* Draggable Spatial Viewport */}
-            <div
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              className={`bg-studio-grid relative h-[520px] w-full overflow-hidden select-none sm:h-[600px] ${
-                isDragging ? "cursor-grabbing" : "cursor-grab"
-              }`}
-            >
-              <div
-                className="origin-top-left transition-transform duration-75 ease-out"
-                style={{
-                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-                }}
+              <button
+                type="button"
+                onClick={resetCanvasViewport}
+                className="motion-press min-h-11 rounded-control border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink-2 hover:border-ink-2 hover:text-ink"
               >
-                {records.slice(0, 8).map((item, idx) => {
-                  const pos = BOARD_POSITIONS[idx % BOARD_POSITIONS.length]!;
-                  const isSelected = activeRecord?.id === item.id;
-                  const isNew = justArrivedId === item.id;
-                  return (
-                    <div
-                      key={item.id}
-                      style={{
-                        transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${pos.rotate}deg)`,
-                      }}
-                      className="absolute top-0 left-0 w-[410px] transition-transform duration-300 ease-out hover:z-20 hover:scale-[1.03]"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(item.id)}
-                        className={`block w-full rounded-2xl p-1.5 text-left transition-all ${
-                          isNew
-                            ? "animate-fade-up ring-2 ring-success bg-success/15 shadow-lift"
-                            : isSelected
-                              ? "ring-2 ring-primary bg-primary/12 shadow-lift"
-                              : "hover:ring-1 hover:ring-primary/50"
-                        }`}
-                      >
-                        <div className="mb-1.5 flex items-center justify-between px-2 font-mono text-[11px] text-muted-foreground tabular-nums">
-                          <span className="flex items-center gap-1.5 font-semibold text-foreground">
-                            <i
-                              className="fa-solid fa-circle-check text-success"
-                              aria-hidden="true"
-                            />
-                            <span>{item.maskedEmail}</span>
-                            {isNew && (
-                              <span className="rounded bg-success/20 px-1.5 py-0.5 text-[9px] text-success">
-                                LIVE
-                              </span>
-                            )}
-                          </span>
-                          <span>{formatRelativeTime(item.activatedAt, nowMs)}</span>
-                        </div>
-                        <MiniTestimonialCanvas record={item} theme={boardTheme} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+                Reset
+              </button>
             </div>
           </div>
-        </Reveal>
+
+          <div
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className={`relative h-[520px] w-full touch-none overflow-hidden bg-paper-2 select-none sm:h-[600px] ${
+              isDragging ? "cursor-grabbing" : "cursor-grab"
+            }`}
+          >
+            <div
+              className={`origin-top-left ${
+                isDragging ? "" : "transition-transform duration-[120ms] ease-[var(--ease-out)]"
+              }`}
+              style={{
+                transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+              }}
+            >
+              {records.slice(0, 8).map((item, idx) => {
+                const pos = BOARD_POSITIONS[idx % BOARD_POSITIONS.length]!;
+                const isSelected = activeRecord?.id === item.id;
+                const isNew = justArrivedId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    style={{
+                      transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+                    }}
+                    className="absolute top-0 left-0 w-[410px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(item.id)}
+                      className={`block w-full rounded-card border p-2 text-left transition-[border-color,background-color] duration-[120ms] ${
+                        isNew
+                          ? "border-signal bg-signal-soft"
+                          : isSelected
+                            ? "border-ink bg-paper"
+                            : "border-rule bg-paper hover:border-ink-2"
+                      }`}
+                    >
+                      <div className="mb-2 flex items-center justify-between px-1.5 text-xs">
+                        <span className="flex items-center gap-2 font-semibold text-ink">
+                          <span className="mono-num">{item.maskedEmail}</span>
+                          {isNew && <span className="ink-tag ink-tag--in">Baru</span>}
+                        </span>
+                        <span className="mono-num text-ink-muted">
+                          {formatRelativeTime(item.activatedAt, nowMs)}
+                        </span>
+                      </div>
+                      <MiniTestimonialCanvas record={item} theme={boardTheme} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Grid Feed Mode */}
       {viewMode === "grid" && (
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          {records.map((item, idx) => {
+          {records.map((item) => {
             const isSelected = activeRecord?.id === item.id;
             const isNew = justArrivedId === item.id;
             return (
-              <Reveal key={item.id} delay={Math.min(idx * 55, 330)}>
-                <SpotlightSurface
-                  className={`p-4 sm:p-5 ${
-                    isNew ? "border-success ring-1 ring-success/40" : isSelected ? "border-primary" : ""
-                  }`}
-                >
-                  <div className="mb-3 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <i className="fa-solid fa-circle-check text-success" aria-hidden="true" />
-                      <span className="font-mono font-semibold text-foreground">
-                        {item.maskedEmail}
-                      </span>
-                      {isNew && (
-                        <span className="rounded-full bg-success/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-success">
-                          BARU MASUK
-                        </span>
-                      )}
-                    </div>
-                    <span className="font-mono text-muted-foreground tabular-nums">
-                      {formatRelativeTime(item.activatedAt, nowMs)}
-                    </span>
+              <div
+                key={item.id}
+                className={`ink-well p-4 sm:p-5 ${
+                  isNew ? "border-signal" : isSelected ? "border-ink" : ""
+                }`}
+              >
+                <div className="mb-3 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="mono-num font-semibold text-ink">{item.maskedEmail}</span>
+                    {isNew && <span className="ink-tag ink-tag--in">Baru masuk</span>}
                   </div>
+                  <span className="mono-num text-ink-muted">
+                    {formatRelativeTime(item.activatedAt, nowMs)}
+                  </span>
+                </div>
 
-                  <MiniTestimonialCanvas record={item} theme={boardTheme} />
+                <MiniTestimonialCanvas record={item} theme={boardTheme} />
 
-                  <div className="mt-3 flex items-center justify-between pt-1 text-xs text-muted-foreground">
-                    <span className="font-mono tabular-nums">Order: {item.maskedOrderId}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedId(item.id);
-                        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                      }}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      Buka di Studio HD
-                    </button>
-                  </div>
-                </SpotlightSurface>
-              </Reveal>
+                <div className="mt-3 flex items-center justify-between pt-1 text-xs">
+                  <span className="mono-num text-ink-muted">Order: {item.maskedOrderId}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(item.id);
+                      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+                    }}
+                    className="ink-link text-xs"
+                  >
+                    Buka di Studio HD
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -476,58 +430,49 @@ function TestimoniPage() {
 
       {/* High-Res HTML5 Canvas Inspector & Downloader */}
       {activeRecord && (
-        <Reveal className="mt-12">
-          <div className="grid items-start gap-8 border-t border-border pt-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <SectionIndex index="STUDIO CANVAS" label="Inspektur & Unduh Kartu Bukti" />
-              <h2 className="mt-3 text-2xl font-semibold">Pratinjau Sertifikat HD</h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+        <div className="mt-14 border-t border-ink pt-10">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <div>
+              <h2 className="editorial-heading text-ink" style={{ fontSize: "var(--text-section)" }}>
+                Pratinjau Sertifikat HD
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">
                 Kartu sertifikat di samping digambar langsung menggunakan elemen HTML5{" "}
-                <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-primary">
+                <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-xs text-ink">
                   &lt;canvas&gt;
                 </code>{" "}
                 beresolusi 2× Retina dengan sensor privasi otomatis pada email, UID, dan Order GPA.
               </p>
 
-              <dl className="mt-6 space-y-3 rounded-2xl border border-border bg-card p-5 text-xs">
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">ID Transmisi</dt>
-                  <dd className="font-mono font-semibold text-foreground tabular-nums">
-                    #{activeRecord.id}
-                  </dd>
+              <dl className="ink-ruled mt-6 text-sm">
+                <div className="flex items-center justify-between py-3">
+                  <dt className="text-ink-muted">ID Transmisi</dt>
+                  <dd className="mono-num font-medium text-ink">#{activeRecord.id}</dd>
                 </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">Email (Disensor)</dt>
-                  <dd className="font-mono font-semibold text-foreground">
-                    {activeRecord.maskedEmail}
-                  </dd>
+                <div className="flex items-center justify-between py-3">
+                  <dt className="text-ink-muted">Email (disensor)</dt>
+                  <dd className="mono-num font-medium text-ink">{activeRecord.maskedEmail}</dd>
                 </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">Order ID (Disensor)</dt>
-                  <dd className="font-mono font-semibold text-foreground tabular-nums">
-                    {activeRecord.maskedOrderId}
-                  </dd>
+                <div className="flex items-center justify-between py-3">
+                  <dt className="text-ink-muted">Order ID (disensor)</dt>
+                  <dd className="mono-num font-medium text-ink">{activeRecord.maskedOrderId}</dd>
                 </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-muted-foreground">UID (Disensor)</dt>
-                  <dd className="font-mono font-semibold text-foreground tabular-nums">
-                    {activeRecord.maskedUid}
-                  </dd>
+                <div className="flex items-center justify-between py-3">
+                  <dt className="text-ink-muted">UID (disensor)</dt>
+                  <dd className="mono-num font-medium text-ink">{activeRecord.maskedUid}</dd>
                 </div>
-                <div className="flex items-center justify-between border-t border-border pt-3">
-                  <dt className="text-muted-foreground">Berlaku Hingga</dt>
-                  <dd className="font-mono font-semibold text-success tabular-nums">
-                    {activeRecord.validUntil}
-                  </dd>
+                <div className="flex items-center justify-between py-3">
+                  <dt className="text-ink-muted">Berlaku hingga</dt>
+                  <dd className="mono-num font-medium text-signal">{activeRecord.validUntil}</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="lg:col-span-8">
+            <div>
               <TestimonialCanvasStudio record={activeRecord} defaultTheme={boardTheme} />
             </div>
           </div>
-        </Reveal>
+        </div>
       )}
     </section>
   );

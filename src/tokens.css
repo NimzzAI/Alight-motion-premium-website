@@ -1,0 +1,187 @@
+:root {
+  color-scheme: light dark;
+  --color-paper: oklch(99.5% 0.003 100);
+  --color-paper-2: oklch(97% 0.004 100);
+  --color-paper-3: oklch(94% 0.006 100);
+  --color-ink: oklch(16% 0 0);
+  --color-ink-2: oklch(28% 0 0);
+  --ink-muted: oklch(44% 0 0);
+  --color-muted: var(--ink-muted);
+  --color-rule: oklch(89% 0.004 100);
+  --color-rule-2: oklch(93.5% 0.003 100);
+  --ink-signal: oklch(50% 0.095 188);
+  --color-accent: var(--ink-signal);
+  --color-accent-ink: oklch(99.5% 0.003 100);
+  --color-accent-soft: oklch(93% 0.05 190);
+  --color-accent-soft-ink: oklch(27% 0.045 190);
+  --color-focus: var(--ink-signal);
+  --color-error: oklch(48% 0.19 27);
+  --color-error-soft: oklch(95% 0.035 27);
+  --color-error-ink: oklch(34% 0.14 27);
+  --color-success: var(--ink-signal);
+  --color-warning: oklch(62% 0.13 78);
+  --color-warning-soft: oklch(95% 0.04 82);
+  --color-warning-ink: oklch(34% 0.08 74);
+  --color-scrim: oklch(16% 0 0 / 0.56);
+  --color-frame-outline: oklch(16% 0 0 / 0.08);
+  --surface-muted: var(--color-paper-2);
+  --surface-hover: var(--color-paper-3);
+  --font-display: "Epilogue", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.15rem, 3.6vw + 0.5rem, 3.5rem);
+  --text-display: clamp(2.5rem, 4.4vw + 0.75rem, 4.5rem);
+  --text-section: clamp(1.85rem, 2.2vw + 0.85rem, 3rem);
+  --text-title: clamp(1.2rem, 0.7vw + 0.875rem, 1.5rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
+  --tracking-display: -0.04em;
+  --display-weight: 700;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 20px 40px oklch(20% 0 0 / 0.16);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --banner-height: 64px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(14.5% 0.005 100);
+  --color-paper-2: oklch(18% 0.006 100);
+  --color-paper-3: oklch(22% 0.007 100);
+  --color-ink: oklch(94% 0.003 100);
+  --color-ink-2: oklch(81% 0.004 100);
+  --ink-muted: oklch(68% 0.005 100);
+  --color-muted: var(--ink-muted);
+  --color-rule: oklch(29% 0.006 100);
+  --color-rule-2: oklch(24% 0.005 100);
+  --ink-signal: oklch(66% 0.082 188);
+  --color-accent: var(--ink-signal);
+  --color-accent-ink: oklch(15% 0.012 188);
+  --color-accent-soft: oklch(24% 0.038 190);
+  --color-accent-soft-ink: oklch(88% 0.055 190);
+  --color-focus: var(--ink-signal);
+  --color-error: oklch(68% 0.165 27);
+  --color-error-soft: oklch(24% 0.055 27);
+  --color-error-ink: oklch(91% 0.06 27);
+  --color-success: var(--ink-signal);
+  --color-warning: oklch(76% 0.115 78);
+  --color-warning-soft: oklch(25% 0.045 78);
+  --color-warning-ink: oklch(91% 0.065 82);
+  --color-scrim: oklch(10% 0.004 100 / 0.68);
+  --color-frame-outline: oklch(94% 0.003 100 / 0.1);
+  --shadow-card: inset 0 0 0 1px var(--color-rule);
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 96px;
+    --gap-columns: 16px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-outlier);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-card);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --radius-pill: var(--radius-pill);
+
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--color-rule);
+  --color-rule-2: var(--color-rule-2);
+  --color-signal: var(--ink-signal);
+  --color-signal-ink: var(--color-accent-ink);
+  --color-signal-soft: var(--color-accent-soft);
+  --color-signal-soft-ink: var(--color-accent-soft-ink);
+  --color-focus: var(--ink-signal);
+
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --color-surface: var(--color-paper-2);
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-paper);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-paper);
+  --color-secondary: var(--color-paper-2);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--ink-muted);
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-error);
+  --color-destructive-foreground: var(--color-error-ink);
+  --color-success: var(--color-success);
+  --color-success-foreground: var(--color-accent-ink);
+  --color-warning: var(--color-warning);
+  --color-warning-foreground: var(--color-warning-ink);
+  --color-emerald-signal: var(--ink-signal);
+  --color-cyan-signal: var(--ink-signal);
+  --color-border: var(--color-rule);
+  --color-input: var(--ink-muted);
+  --color-ring: var(--ink-signal);
+  --color-ring-offset-background: var(--color-paper);
+}

@@ -1,8 +1,8 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { SpotlightSurface } from "@/components/site/MotionPrimitives";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { sendDonationProof } from "@/lib/donation.functions";
@@ -24,12 +24,18 @@ export function DonationForm() {
   const [done, setDone] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const selected = e.target.files?.[0];
     if (!selected) return;
 
     if (selected.size > MAX_FILE_SIZE) {
-      toast.error("Ukuran foto terlalu besar. Maksimal 5MB.");
+      toast.error("Ukuran foto terlalu besar. Maksimal 5 MB.");
       e.target.value = "";
       return;
     }
@@ -87,61 +93,52 @@ export function DonationForm() {
 
   if (done) {
     return (
-      <SpotlightSurface className="p-8 text-center" interactive={false}>
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/12 text-success">
-          <i className="fa-solid fa-circle-check text-xl" aria-hidden="true" />
+      <div className="ink-well p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-display text-2xl font-bold text-ink">
+            Terima Kasih Atas Dukungan Kamu
+          </h3>
+          <span className="ink-tag ink-tag--in">Diterima</span>
         </div>
-        <h3 className="mt-4 text-lg font-semibold text-foreground">
-          Terima Kasih Atas Dukungan Kamu
-        </h3>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-2">
           Bukti transfer sudah diterima dengan baik. Kontribusi kamu membantu menjaga server dan
           layanan ini tetap aktif untuk seluruh pengguna.
         </p>
-        <Button variant="outline" onClick={reset} className="motion-press mt-6 gap-2">
+        <Button type="button" variant="outline" onClick={reset} className="mt-6">
           <i className="fa-solid fa-rotate-left text-xs" aria-hidden="true" />
           <span>Kirim Bukti Lain</span>
         </Button>
-      </SpotlightSurface>
+      </div>
     );
   }
 
   return (
-    <SpotlightSurface className="p-6 sm:p-7" interactive={false}>
+    <div className="ink-paper p-6 sm:p-8">
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="rounded-lg border border-border bg-surface p-3.5 text-xs leading-relaxed text-muted-foreground">
-          <p className="flex items-start gap-2.5">
-            <i className="fa-solid fa-circle-info mt-0.5 text-primary" aria-hidden="true" />
-            <span>
-              Minimal donasi <strong className="font-semibold text-foreground">Rp1.000</strong> agar
-              saldo QRIS dapat dicairkan. Mohon lampirkan tangkapan layar bukti transfer untuk
-              konfirmasi.
-            </span>
-          </p>
+        <div className="rounded-control border border-rule bg-paper-2 p-4 text-sm leading-relaxed text-ink-2">
+          Minimal donasi <strong className="font-semibold text-ink">Rp1.000</strong> agar saldo QRIS
+          dapat dicairkan. Mohon lampirkan tangkapan layar bukti transfer untuk konfirmasi.
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="donorName">Nama Pengirim / Inisial</Label>
-          <div className="relative">
-            <i
-              className="fa-regular fa-user pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs text-muted-foreground"
-              aria-hidden="true"
-            />
-            <input
-              id="donorName"
-              type="text"
-              value={donorName}
-              onChange={(e) => setDonorName(e.target.value)}
-              placeholder="Nama kamu atau Anonim"
-              maxLength={100}
-              required
-              className="flex h-10 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-sm transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:outline-none"
-            />
-          </div>
+          <Label htmlFor="donorName" className="text-sm font-semibold text-ink">
+            Nama Pengirim atau Inisial
+          </Label>
+          <Input
+            id="donorName"
+            type="text"
+            value={donorName}
+            onChange={(e) => setDonorName(e.target.value)}
+            placeholder="Nama kamu atau Anonim"
+            maxLength={100}
+            required
+          />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="proof">Bukti Transfer (JPG, PNG, WEBP · Maks 5MB)</Label>
+          <Label htmlFor="proof" className="text-sm font-semibold text-ink">
+            Bukti Transfer (JPG, PNG, WEBP, maks 5 MB)
+          </Label>
           <input
             ref={inputRef}
             id="proof"
@@ -154,55 +151,59 @@ export function DonationForm() {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="motion-press flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-surface/60 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-surface"
+            className="motion-press flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-control border border-dashed border-ink-muted bg-paper-2 px-4 py-6 text-center transition-colors duration-[120ms] hover:border-ink hover:bg-paper-3"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
-              <i className="fa-solid fa-cloud-arrow-up text-sm" aria-hidden="true" />
-            </div>
+            <i className="fa-solid fa-cloud-arrow-up text-base text-signal" aria-hidden="true" />
             <div>
-              <p className="text-xs font-semibold text-foreground">
+              <p className="text-sm font-semibold text-ink">
                 {file ? file.name : "Pilih atau unggah gambar bukti transfer"}
               </p>
-              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
-                {file ? formatFileSize(file.size) : "Klik untuk membuka galeri perangkat"}
+              <p className="mt-1 text-xs text-ink-muted">
+                {file ? (
+                  <span className="mono-num">{formatFileSize(file.size)}</span>
+                ) : (
+                  "Klik untuk membuka galeri perangkat"
+                )}
               </p>
             </div>
           </button>
 
           {preview && (
-            <div className="animate-step-enter relative mt-3 overflow-hidden rounded-lg border border-border bg-surface p-2">
+            <div className="animate-step-enter mt-3 overflow-hidden rounded-control border border-rule bg-paper-2 p-2">
               <img
                 src={preview}
                 alt="Pratinjau bukti transfer"
-                className="mx-auto max-h-60 rounded object-contain"
+                className="mx-auto max-h-60 rounded-md object-contain"
               />
             </div>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="note">Pesan / Catatan Dukungan (Opsional)</Label>
+          <Label htmlFor="note" className="text-sm font-semibold text-ink">
+            Pesan atau Catatan Dukungan (Opsional)
+          </Label>
           <Textarea
             id="note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Tulis pesan atau masukan untuk pengembangan layanan ini..."
+            placeholder="Tulis pesan atau masukan untuk pengembangan layanan ini…"
             maxLength={500}
             rows={3}
-            className="rounded-lg bg-background"
+            className="rounded-control border-ink-muted bg-paper text-base text-ink focus-visible:outline-focus sm:text-sm"
           />
         </div>
 
-        <Button type="submit" disabled={submitting} className="motion-press w-full gap-2">
+        <Button type="submit" disabled={submitting} className="w-full">
           <i
             className={
               submitting ? "fa-solid fa-spinner fa-spin text-xs" : "fa-solid fa-paper-plane text-xs"
             }
             aria-hidden="true"
           />
-          <span>{submitting ? "Mengirim Bukti..." : "Kirim Konfirmasi Donasi"}</span>
+          <span>{submitting ? "Mengirim Bukti…" : "Kirim Konfirmasi Donasi"}</span>
         </Button>
       </form>
-    </SpotlightSurface>
+    </div>
   );
 }

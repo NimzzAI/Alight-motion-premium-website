@@ -36,3 +36,6 @@ api.txt
 *.njsproj
 *.sln
 *.sw?
+
+# Hallmark local audit cache
+.hallmark/

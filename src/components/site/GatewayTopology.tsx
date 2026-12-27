@@ -1,4 +1,3 @@
-import { CornerBrackets } from "@/components/site/StudioDecor";
 import { GATEWAY_CONFIG, type GatewayId } from "@/config/api";
 import { useApiHealth } from "@/hooks/use-api-status";
 
@@ -24,185 +23,147 @@ export function GatewayTopology({ compact = false }: { compact?: boolean }) {
 
   const activeId = data?.activeGatewayId;
 
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
-      <CornerBrackets className="text-primary/30" />
+  const overallTag = isPending
+    ? { cls: "ink-tag ink-tag--out", text: "Memindai 3 node…" }
+    : data?.online
+      ? { cls: "ink-tag ink-tag--in", text: "Sistem aktif" }
+      : { cls: "ink-tag ink-tag--err", text: "Semua node offline" };
 
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-primary/12 text-primary">
-            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="4" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="16" cy="4.5" r="2.2" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="16" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="16" cy="15.5" r="2.2" stroke="currentColor" strokeWidth="1.5" />
-              <path
-                d="M6.2 10H13.8M6.2 10C9.5 10 9.8 4.5 13.8 4.5M6.2 10C9.5 10 9.8 15.5 13.8 15.5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-            </svg>
-          </span>
-          <div>
-            <p className="font-mono text-[11px] font-semibold tracking-wide text-primary uppercase">
-              Multi-Node Auto-Failover
-            </p>
-            <h3 className="text-sm font-semibold text-foreground sm:text-base">
-              Infrastruktur Server Aktivasi
+  if (compact) {
+    return (
+      <div className="ink-well flex h-full flex-col justify-between p-6">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+            <h3 className="font-display text-xl font-bold tracking-[-0.03em] text-ink">
+              Status 3 Gateway
             </h3>
+            <span className={overallTag.cls}>{overallTag.text}</span>
           </div>
+
+          <ol className="ink-ruled" aria-label="Urutan prioritas node server">
+            {gateways.map((gw) => {
+              const isActive = activeId === gw.id && gw.online;
+              const pillClass = isPending
+                ? "ink-tag ink-tag--out"
+                : gw.online
+                  ? isActive
+                    ? "ink-tag ink-tag--in"
+                    : "ink-tag"
+                  : !gw.configured
+                    ? "ink-tag ink-tag--out"
+                    : "ink-tag ink-tag--err";
+
+              const pillText = isPending
+                ? "Cek"
+                : gw.online
+                  ? isActive
+                    ? "Aktif"
+                    : "Siaga"
+                  : !gw.configured
+                    ? "Siaga"
+                    : "Offline";
+
+              return (
+                <li
+                  key={gw.id}
+                  className="flex items-center justify-between gap-3 py-3.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{gw.label}</p>
+                    <p className="text-xs text-ink-muted">
+                      Tier {gw.priority} ({gw.tierLabel})
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    {typeof gw.latencyMs === "number" && (
+                      <span className="mono-num text-xs text-ink-muted">{gw.latencyMs} ms</span>
+                    )}
+                    <span className={pillClass}>{pillText}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground tabular-nums">
-          <span
-            className={`h-2 w-2 rounded-full ${
-              isPending ? "bg-warning" : data?.online ? "bg-success" : "bg-destructive"
-            }`}
-          />
-          <span>
-            {isPending
-              ? "Memindai 3 node..."
-              : data?.online
-                ? "Sistem Aktif & Siaga"
-                : "Semua Node Offline"}
-          </span>
-        </span>
+        <p className="mt-4 text-xs leading-relaxed text-ink-muted">
+          Failover otomatis memilih server tercepat dan berpindah ke cadangan bila node utama sibuk.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ink-well p-6 sm:p-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5">
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-[-0.03em] text-ink">
+            Infrastruktur Server Aktivasi
+          </h2>
+          <p className="mt-1 text-sm text-ink-2">
+            Urutan failover otomatis tiga server dari prioritas utama hingga cadangan.
+          </p>
+        </div>
+        <span className={overallTag.cls}>{overallTag.text}</span>
       </div>
 
-      {/* SVG Routing Connector Diagram (Desktop) */}
-      {!compact && (
-        <div className="relative z-10 mt-5 hidden md:block" aria-hidden="true">
-          <svg className="h-12 w-full" viewBox="0 0 760 48" fill="none" preserveAspectRatio="none">
-            <path
-              d="M126 46 V 24 H 380 V 46"
-              stroke="var(--border)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M380 24 H 634 V 46"
-              stroke="var(--border)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <path d="M380 2 V 24" stroke="var(--primary)" strokeWidth="1.8" />
-            <path
-              d="M126 46 V 24 H 380 V 46"
-              stroke="var(--primary)"
-              strokeWidth="1.6"
-              strokeDasharray="6 8"
-              className="animate-dash-flow"
-            />
-            <path
-              d="M380 24 H 634 V 46"
-              stroke="var(--cyan-signal)"
-              strokeWidth="1.5"
-              strokeDasharray="6 8"
-              className="animate-dash-flow"
-            />
-            <g transform="translate(380 24) rotate(45)">
-              <rect
-                x="-5"
-                y="-5"
-                width="10"
-                height="10"
-                rx="1.5"
-                fill="var(--card)"
-                stroke="var(--primary)"
-                strokeWidth="1.6"
-              />
-            </g>
-          </svg>
-        </div>
-      )}
-
-      {/* 3 Server Node Cards */}
       <ol
-        className={`relative z-10 grid gap-3 ${compact ? "mt-4 sm:grid-cols-3" : "mt-4 md:mt-0 md:grid-cols-3"}`}
+        className="ink-ruled grid gap-0 md:grid-cols-3 md:divide-x md:divide-rule"
         aria-label="Urutan prioritas node server"
       >
-        {gateways.map((gw) => {
+        {gateways.map((gw, idx) => {
           const isActive = activeId === gw.id && gw.online;
+          const pillClass = isPending
+            ? "ink-tag ink-tag--out"
+            : gw.online
+              ? isActive
+                ? "ink-tag ink-tag--in"
+                : "ink-tag"
+              : !gw.configured
+                ? "ink-tag ink-tag--out"
+                : "ink-tag ink-tag--err";
+
+          const pillText = isPending
+            ? "Cek"
+            : gw.online
+              ? isActive
+                ? "Aktif"
+                : "Siaga"
+              : !gw.configured
+                ? "Siaga"
+                : "Offline";
+
           return (
             <li
               key={gw.id}
-              className={`relative rounded-xl border p-4 transition-colors ${
-                isActive
-                  ? "border-primary/45 bg-primary/[0.06]"
-                  : "border-border bg-surface/65"
-              }`}
+              className={`py-5 md:border-b-0 ${idx === 0 ? "md:pr-6" : idx === 1 ? "md:px-6" : "md:pl-6"}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-primary uppercase">
-                  <span>Tier 0{gw.priority}</span>
-                  <span aria-hidden="true" className="text-border">
-                    ·
-                  </span>
-                  <span className="text-muted-foreground">{gw.tierLabel}</span>
+                <span className="text-sm text-ink-muted">
+                  Tier <span className="mono-num font-medium text-ink">0{gw.priority}</span>{" "}
+                  ({gw.tierLabel})
                 </span>
-
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                    isPending
-                      ? "bg-muted text-muted-foreground"
-                      : gw.online
-                        ? "bg-success/15 text-success"
-                        : !gw.configured
-                          ? "bg-warning/15 text-warning-foreground"
-                          : "bg-destructive/15 text-destructive"
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isPending
-                        ? "bg-muted-foreground"
-                        : gw.online
-                          ? "bg-success"
-                          : !gw.configured
-                            ? "bg-warning"
-                            : "bg-destructive"
-                    }`}
-                  />
-                  <span>
-                    {isPending
-                      ? "Cek"
-                      : gw.online
-                        ? isActive
-                          ? "Aktif"
-                          : "Siaga"
-                        : !gw.configured
-                          ? "Siaga"
-                          : "Offline"}
-                  </span>
-                </span>
+                <span className={pillClass}>{pillText}</span>
               </div>
 
-              <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                <p className="font-display text-sm font-semibold text-foreground">{gw.label}</p>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <p className="font-display text-lg font-bold text-ink">{gw.label}</p>
                 {typeof gw.latencyMs === "number" && (
-                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                    {gw.latencyMs} ms
-                  </span>
+                  <span className="mono-num text-sm text-ink-muted">{gw.latencyMs} ms</span>
                 )}
               </div>
 
-              {!compact && gw.note && (
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{gw.note}</p>
-              )}
+              {gw.note && <p className="mt-2 text-sm leading-relaxed text-ink-2">{gw.note}</p>}
             </li>
           );
         })}
       </ol>
 
-      {!compact && (
-        <p className="relative z-10 mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-          <i className="fa-solid fa-shuffle text-primary" aria-hidden="true" />
-          <span>
-            Sistem secara otomatis memilih node tercepat dan berpindah ke server cadangan apabila
-            node utama sedang sibuk, tanpa kamu perlu mengulang dari awal.
-          </span>
-        </p>
-      )}
+      <p className="mt-5 border-t border-rule pt-4 text-sm text-ink-2">
+        Sistem secara otomatis memilih node tercepat dan berpindah ke server cadangan apabila node
+        utama sedang sibuk, tanpa kamu perlu mengulang dari awal.
+      </p>
     </div>
   );
 }

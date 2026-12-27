@@ -8,7 +8,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
@@ -22,23 +22,17 @@ import { siteConfig, absoluteUrl } from "@/config/site";
 
 function NotFoundComponent() {
   return (
-    <div className="bg-studio-grid flex min-h-[75vh] items-center justify-center px-4">
-      <div className="animate-fade-up max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-soft">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface text-primary">
-          <i className="fa-solid fa-compass text-lg" aria-hidden="true" />
-        </div>
-        <h1 className="mt-4 text-3xl font-bold text-foreground">404</h1>
-        <h2 className="mt-1 text-lg font-semibold text-foreground">Halaman tidak ditemukan</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+    <div className="container-page flex min-h-[70dvh] items-center justify-center py-16">
+      <div className="ink-well w-full max-w-md p-8">
+        <p className="mono-num text-sm text-ink-muted">404</p>
+        <h1 className="mt-2 text-2xl font-bold text-ink">Halaman tidak ditemukan</h1>
+        <p className="mt-3 text-sm leading-relaxed text-ink-2">
           Halaman yang kamu cari tidak tersedia atau sudah dipindahkan.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="motion-press inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
+          <Link to="/" className="ink-btn ink-btn--primary">
             <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true" />
-            Kembali ke Beranda
+            <span>Kembali ke Beranda</span>
           </Link>
         </div>
       </div>
@@ -54,34 +48,27 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="bg-studio-grid flex min-h-[75vh] items-center justify-center px-4">
-      <div className="animate-fade-up max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-soft">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive">
-          <i className="fa-solid fa-triangle-exclamation text-lg" aria-hidden="true" />
-        </div>
-        <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
-          Halaman gagal dimuat
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+    <div className="container-page flex min-h-[70dvh] items-center justify-center py-16">
+      <div className="ink-well w-full max-w-md p-8">
+        <h1 className="text-2xl font-bold text-ink">Halaman gagal dimuat</h1>
+        <p className="mt-3 text-sm leading-relaxed text-ink-2">
           Terjadi kendala saat menyiapkan halaman ini. Coba muat ulang atau kembali ke beranda.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+        <div className="mt-6 flex flex-wrap gap-3">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="motion-press inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className="ink-btn ink-btn--primary"
           >
             <i className="fa-solid fa-rotate-right text-xs" aria-hidden="true" />
-            Coba Lagi
+            <span>Coba Lagi</span>
           </button>
-          <a
-            href="/"
-            className="motion-press inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-surface"
-          >
+          <a href="/" className="ink-btn">
             <i className="fa-solid fa-house text-xs" aria-hidden="true" />
-            Beranda
+            <span>Beranda</span>
           </a>
         </div>
       </div>
@@ -105,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "format-detection", content: "telephone=no" },
-      { name: "theme-color", content: siteConfig.themeColor },
+      { name: "theme-color", content: "#fafaf8" },
       {
         name: "robots",
         content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
@@ -141,7 +128,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap",
       },
       {
         rel: "stylesheet",
@@ -217,16 +204,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className="dark" suppressHydrationWarning>
+    <html lang="id" data-mode="light" className="overflow-x-clip" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("amp-studio-theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("amp-studio-theme");var m=document.querySelector('meta[name="theme-color"]');if(t==="dark"){document.documentElement.dataset.mode="dark";document.documentElement.classList.add("dark");if(m)m.setAttribute("content","#111110");}else{document.documentElement.dataset.mode="light";document.documentElement.classList.remove("dark");if(m)m.setAttribute("content","#fafaf8");}}catch(e){}})();`,
           }}
         />
       </head>
-      <body>
+      <body className="overflow-x-clip">
         {children}
         <Scripts />
       </body>
@@ -237,6 +224,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useLocation({ select: (location) => location.pathname });
+  const initialPathRef = useRef(pathname);
+  const shouldAnimate = pathname !== initialPathRef.current;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -244,11 +233,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="bg-studio-grid flex min-h-screen flex-col">
+      <div className="flex min-h-dvh flex-col bg-paper text-ink">
+        <a className="skip" href="#main">
+          Lewati ke konten utama
+        </a>
         <ScrollProgressBar />
         <Navbar />
-        <main className="flex-1">
-          <div key={pathname} className="animate-page-enter">
+        <main id="main" className="flex-1">
+          <div key={pathname} className={shouldAnimate ? "animate-page-enter" : undefined}>
             <Outlet />
           </div>
         </main>
