@@ -33,8 +33,8 @@ const sideTips = [
     desc: "Setiap tautan hanya berlaku 5 menit sejak dikirim. Jika kedaluwarsa, cukup kirim ulang tautan baru.",
   },
   {
-    title: "Failover Multi-Node Otomatis",
-    desc: "Sistem otomatis memilih server tercepat dan berpindah ke cadangan apabila node utama sedang sibuk.",
+    title: "Pilih Provider Konsisten",
+    desc: "Kamu bisa memilih Server Node 01, 02, atau 03 secara langsung. Kirim dan verifikasi link di provider yang sama agar Magic Link tidak bentrok.",
   },
 ];
 

@@ -42,3 +42,5 @@ export const GATEWAY_CONFIG = {
 } as const;
 
 export type GatewayId = keyof typeof GATEWAY_CONFIG;
+
+export const GATEWAY_IDS: readonly GatewayId[] = ["node1", "node2", "node3"] as const;

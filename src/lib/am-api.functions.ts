@@ -41,6 +41,7 @@ export type ActionResult = {
   ok: boolean;
   message: string;
   code?: string | undefined;
+  provider?: GatewayId | undefined;
   data?:
     | {
         email?: string | undefined;
@@ -116,7 +117,31 @@ function normalizeErrorCode(payload: Record<string, unknown>, status: number): s
 }
 
 function extractErrorMessage(payload: Record<string, unknown>): string | undefined {
+  const details = payload["details"];
+  if (Array.isArray(details)) {
+    const detailMsgs = details
+      .map((item) => pickString(asRecord(item), ["message", "msg", "error"]))
+      .filter((msg): msg is string => Boolean(msg && !SENSITIVE.test(msg)));
+    if (detailMsgs.length > 0) {
+      return detailMsgs.join(" ");
+    }
+  }
   return pickString(payload, ["message", "msg", "error", "detail", "description"]);
+}
+
+function normalizeMagicLink(raw: string): string {
+  let cleaned = raw
+    .trim()
+    .replace(/[\r\n\t]+/g, "")
+    .replace(/&amp;/gi, "&");
+  if (
+    (cleaned.startsWith("<") && cleaned.endsWith(">")) ||
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned;
 }
 
 function isUserInputError(code: string, message?: string): boolean {
@@ -125,8 +150,15 @@ function isUserInputError(code: string, message?: string): boolean {
     haystack.includes("INVALID_EMAIL") ||
     haystack.includes("INVALID_OOB_CODE") ||
     haystack.includes("EXPIRED_OOB_CODE") ||
+    haystack.includes("OOB_CODE") ||
+    haystack.includes("OOB CODE") ||
+    haystack.includes("INVALID OOB") ||
     haystack.includes("EMAIL TIDAK VALID") ||
     haystack.includes("LINK TIDAK VALID") ||
+    haystack.includes("LINK INVALID") ||
+    haystack.includes("SUDAH DIPAKAI") ||
+    haystack.includes("ALREADY USED") ||
+    haystack.includes("ALREADY BEEN USED") ||
     haystack.includes("KEDALUWARSA") ||
     haystack.includes("EXPIRED")
   );
@@ -151,13 +183,18 @@ function isProviderFailure(
   return false;
 }
 
-function readableError(payload: Record<string, unknown>, status: number): ActionResult {
+function readableError(
+  payload: Record<string, unknown>,
+  status: number,
+  provider?: GatewayId,
+): ActionResult {
   const code = normalizeErrorCode(payload, status);
   const rawMessage = extractErrorMessage(payload);
   const generic = code === "UNKNOWN_ERROR" || code === "SERVER_ERROR";
   return {
     ok: false,
     ...(generic ? {} : { code }),
+    ...(provider ? { provider } : {}),
     message: sanitizeErrorMessage(rawMessage, code),
   };
 }
@@ -173,10 +210,14 @@ export function errorMessageFor(code?: string): string {
     case "TOO_MANY_ATTEMPTS":
     case "TOO_MANY_ATTEMPTS_TRY_LATER":
       return "Terlalu banyak percobaan. Tunggu beberapa saat sebelum mencoba lagi.";
+    case "PROVIDER_NOT_CONFIGURED":
+      return "Provider yang dipilih belum aktif di server. Silakan pilih provider lain yang berstatus Online.";
+    case "PROVIDER_OFFLINE":
+      return "Provider yang dipilih sedang tidak merespons. Coba pilih provider lain lalu ulangi.";
     case "API_OFFLINE":
       return "Semua gateway API sedang tidak dapat dihubungi. Periksa koneksi internet lalu tekan Refresh Status.";
     case "ACTIVATION_FAILED":
-      return "Link berhasil diproses, tetapi layanan aktivasi belum berhasil menyelesaikan proses. Coba kembali nanti atau hubungi pengelola layanan.";
+      return "Link berhasil diproses, tetapi layanan aktivasi belum berhasil menyelesaikan proses. Coba ganti provider lain atau ulangi nanti.";
     default:
       return "Terjadi kesalahan saat memproses permintaan. Silakan coba beberapa saat lagi.";
   }
@@ -278,8 +319,12 @@ function extractVerifiedData(
 function extractSendOrderId(payload: Record<string, unknown>): string | undefined {
   const nested = asRecord(payload["data"] ?? payload["result"]);
   const deepNested = asRecord(nested["data"] ?? nested["result"]);
+  const orderObj = asRecord(nested["order"] ?? deepNested["order"] ?? payload["order"]);
   const merged = { ...payload, ...nested, ...deepNested };
-  return pickString(merged, ["orderid", "orderId", "order_id"]);
+  return (
+    pickString(merged, ["orderid", "orderId", "order_id", "orderID"]) ??
+    pickString(orderObj, ["orderid", "orderId", "order_id", "id"])
+  );
 }
 
 async function probeTheresavHealth(): Promise<GatewayHealthItem> {
@@ -480,19 +525,41 @@ export const getInfo = createServerFn({ method: "GET" }).handler(async (): Promi
 type ProviderCallOutcome =
   | { kind: "success"; result: ActionResult }
   | { kind: "user_error"; result: ActionResult }
+  | { kind: "not_configured"; result: ActionResult }
+  | { kind: "unreachable"; result: ActionResult }
   | { kind: "fallback"; error?: ActionResult | undefined };
 
 async function sendViaTheresav(email: string): Promise<ProviderCallOutcome> {
-  const apiKey = getTheresavKey();
-  if (!apiKey) return { kind: "fallback" };
-
   const cfg = GATEWAY_CONFIG.node1;
+  const apiKey = getTheresavKey();
+  if (!apiKey) {
+    return {
+      kind: "not_configured",
+      result: {
+        ok: false,
+        code: "PROVIDER_NOT_CONFIGURED",
+        provider: cfg.id,
+        message: `${cfg.label} belum aktif di server. Silakan pilih provider lain yang berstatus Online.`,
+      },
+    };
+  }
+
   const url = new URL(`${cfg.baseUrl}${cfg.sendPath}`);
   url.searchParams.set("apikey", apiKey);
   url.searchParams.set("email", email);
 
   const res = await fetchJson(url.toString(), { method: "GET" });
-  if (!res) return { kind: "fallback" };
+  if (!res) {
+    return {
+      kind: "unreachable",
+      result: {
+        ok: false,
+        code: "PROVIDER_OFFLINE",
+        provider: cfg.id,
+        message: `${cfg.label} sedang tidak merespons. Coba pilih provider lain.`,
+      },
+    };
+  }
 
   if (isPayloadSuccess(res.status, res.payload)) {
     const orderId = extractSendOrderId(res.payload);
@@ -500,14 +567,15 @@ async function sendViaTheresav(email: string): Promise<ProviderCallOutcome> {
       kind: "success",
       result: {
         ok: true,
-        message: "Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.",
+        provider: cfg.id,
+        message: `Link berhasil dikirim via ${cfg.label}. Sekarang buka inbox atau folder Spam email kamu.`,
         data: { email, ...(orderId ? { orderId } : {}) },
       },
     };
   }
 
   const rawMsg = extractErrorMessage(res.payload);
-  const err = readableError(res.payload, res.status);
+  const err = readableError(res.payload, res.status, cfg.id);
   if (!isProviderFailure(res.status, res.payload, rawMsg) && isUserInputError(err.code ?? "", rawMsg)) {
     return { kind: "user_error", result: err };
   }
@@ -515,10 +583,20 @@ async function sendViaTheresav(email: string): Promise<ProviderCallOutcome> {
 }
 
 async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
-  const apiKey = getKyuKey();
-  if (!apiKey) return { kind: "fallback" };
-
   const cfg = GATEWAY_CONFIG.node2;
+  const apiKey = getKyuKey();
+  if (!apiKey) {
+    return {
+      kind: "not_configured",
+      result: {
+        ok: false,
+        code: "PROVIDER_NOT_CONFIGURED",
+        provider: cfg.id,
+        message: `${cfg.label} belum aktif di server. Silakan pilih provider lain yang berstatus Online.`,
+      },
+    };
+  }
+
   const url = new URL(`${cfg.baseUrl}${cfg.sendPath}`);
   url.searchParams.set("email", email);
 
@@ -526,7 +604,17 @@ async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
     method: "GET",
     headers: { "x-api-key": apiKey },
   });
-  if (!res) return { kind: "fallback" };
+  if (!res) {
+    return {
+      kind: "unreachable",
+      result: {
+        ok: false,
+        code: "PROVIDER_OFFLINE",
+        provider: cfg.id,
+        message: `${cfg.label} sedang tidak merespons. Coba pilih provider lain.`,
+      },
+    };
+  }
 
   if (isPayloadSuccess(res.status, res.payload)) {
     const orderId = extractSendOrderId(res.payload);
@@ -534,14 +622,15 @@ async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
       kind: "success",
       result: {
         ok: true,
-        message: "Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.",
+        provider: cfg.id,
+        message: `Link berhasil dikirim via ${cfg.label}. Sekarang buka inbox atau folder Spam email kamu.`,
         data: { email, ...(orderId ? { orderId } : {}) },
       },
     };
   }
 
   const rawMsg = extractErrorMessage(res.payload);
-  const err = readableError(res.payload, res.status);
+  const err = readableError(res.payload, res.status, cfg.id);
   if (!isProviderFailure(res.status, res.payload, rawMsg) && isUserInputError(err.code ?? "", rawMsg)) {
     return { kind: "user_error", result: err };
   }
@@ -549,6 +638,7 @@ async function sendViaKyu(email: string): Promise<ProviderCallOutcome> {
 }
 
 async function sendViaLegacy(email: string): Promise<ProviderCallOutcome> {
+  const cfg = GATEWAY_CONFIG.node3;
   const baseUrl = getLegacyBaseUrl();
   const res = await fetchJson(`${baseUrl}${API_ENDPOINTS.sendLink}`, {
     method: "POST",
@@ -559,7 +649,17 @@ async function sendViaLegacy(email: string): Promise<ProviderCallOutcome> {
     },
     body: JSON.stringify({ email }),
   });
-  if (!res) return { kind: "fallback" };
+  if (!res) {
+    return {
+      kind: "unreachable",
+      result: {
+        ok: false,
+        code: "PROVIDER_OFFLINE",
+        provider: cfg.id,
+        message: `${cfg.label} sedang tidak merespons. Coba pilih provider lain.`,
+      },
+    };
+  }
 
   if (isPayloadSuccess(res.status, res.payload)) {
     const orderId = extractSendOrderId(res.payload);
@@ -567,16 +667,28 @@ async function sendViaLegacy(email: string): Promise<ProviderCallOutcome> {
       kind: "success",
       result: {
         ok: true,
-        message: "Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.",
+        provider: cfg.id,
+        message: `Link berhasil dikirim via ${cfg.label}. Sekarang buka inbox atau folder Spam email kamu.`,
         data: { email, ...(orderId ? { orderId } : {}) },
       },
     };
   }
 
-  return { kind: "user_error", result: readableError(res.payload, res.status) };
+  return { kind: "user_error", result: readableError(res.payload, res.status, cfg.id) };
 }
 
-const emailSchema = z.object({ email: z.string().trim().min(3).max(320) });
+const gatewayIdSchema = z.enum(["node1", "node2", "node3"]);
+
+const emailSchema = z.object({
+  email: z.string().trim().min(3).max(320),
+  provider: gatewayIdSchema.optional(),
+});
+
+const SEND_BY_PROVIDER: Record<GatewayId, (email: string) => Promise<ProviderCallOutcome>> = {
+  node1: sendViaTheresav,
+  node2: sendViaKyu,
+  node3: sendViaLegacy,
+};
 
 export const sendMagicLink = createServerFn({ method: "POST" })
   .validator((data: unknown) => emailSchema.parse(data))
@@ -585,17 +697,32 @@ export const sendMagicLink = createServerFn({ method: "POST" })
       return { ok: false, code: "INVALID_EMAIL", message: errorMessageFor("INVALID_EMAIL") };
     }
 
-    // Priority order from api.txt:
-    // 1. Theresa API (Primary) -> 2. Kyzz API (Fallback #1) -> 3. Legacy Nimzz API (Fallback #2)
-    const tiers = [sendViaTheresav, sendViaKyu, sendViaLegacy];
+    if (data.provider) {
+      const outcome = await SEND_BY_PROVIDER[data.provider](data.email);
+      if (outcome.kind === "fallback") {
+        return (
+          outcome.error ?? {
+            ok: false,
+            code: "PROVIDER_OFFLINE",
+            provider: data.provider,
+            message: `${GATEWAY_CONFIG[data.provider].label} gagal mengirim link. Coba pilih provider lain.`,
+          }
+        );
+      }
+      return outcome.result;
+    }
+
+    const tiers: GatewayId[] = ["node1", "node2", "node3"];
     let lastError: ActionResult | undefined;
 
-    for (const runTier of tiers) {
-      const outcome = await runTier(data.email);
+    for (const providerId of tiers) {
+      const outcome = await SEND_BY_PROVIDER[providerId](data.email);
       if (outcome.kind === "success" || outcome.kind === "user_error") {
         return outcome.result;
       }
-      if (outcome.error) lastError = outcome.error;
+      if (outcome.kind === "fallback" && outcome.error) {
+        lastError = outcome.error;
+      }
     }
 
     return (
@@ -612,10 +739,20 @@ async function verifyViaTheresav(
   magicLink: string,
   orderId?: string,
 ): Promise<ProviderCallOutcome> {
-  const apiKey = getTheresavKey();
-  if (!apiKey) return { kind: "fallback" };
-
   const cfg = GATEWAY_CONFIG.node1;
+  const apiKey = getTheresavKey();
+  if (!apiKey) {
+    return {
+      kind: "not_configured",
+      result: {
+        ok: false,
+        code: "PROVIDER_NOT_CONFIGURED",
+        provider: cfg.id,
+        message: `${cfg.label} belum aktif di server. Silakan pilih provider lain yang berstatus Online.`,
+      },
+    };
+  }
+
   const url = new URL(`${cfg.baseUrl}${cfg.verifyPath}`);
   url.searchParams.set("apikey", apiKey);
   url.searchParams.set("email", email);
@@ -623,7 +760,17 @@ async function verifyViaTheresav(
   if (orderId) url.searchParams.set("orderid", orderId);
 
   const res = await fetchJson(url.toString(), { method: "GET" }, 30000);
-  if (!res) return { kind: "fallback" };
+  if (!res) {
+    return {
+      kind: "unreachable",
+      result: {
+        ok: false,
+        code: "PROVIDER_OFFLINE",
+        provider: cfg.id,
+        message: `${cfg.label} sedang tidak merespons. Coba pilih provider lain dan kirim link baru.`,
+      },
+    };
+  }
 
   if (isPayloadSuccess(res.status, res.payload)) {
     const verifiedData = extractVerifiedData(res.payload, email, orderId);
@@ -631,18 +778,19 @@ async function verifyViaTheresav(
       kind: "success",
       result: {
         ok: true,
-        message: "Verifikasi berhasil.",
+        provider: cfg.id,
+        message: `Verifikasi berhasil via ${cfg.label}.`,
         data: verifiedData,
       },
     };
   }
 
-  const rawMsg = extractErrorMessage(res.payload);
-  const err = readableError(res.payload, res.status);
-  if (!isProviderFailure(res.status, res.payload, rawMsg) && isUserInputError(err.code ?? "", rawMsg)) {
-    return { kind: "user_error", result: err };
+  const err = readableError(res.payload, res.status, cfg.id);
+  // Only allow fallback on auth rejection before the one-time magic link could be consumed
+  if (res.status === 401 || res.status === 403) {
+    return { kind: "fallback", error: err };
   }
-  return { kind: "fallback", error: err };
+  return { kind: "user_error", result: err };
 }
 
 async function verifyViaKyu(
@@ -650,10 +798,20 @@ async function verifyViaKyu(
   magicLink: string,
   orderId?: string,
 ): Promise<ProviderCallOutcome> {
-  const apiKey = getKyuKey();
-  if (!apiKey) return { kind: "fallback" };
-
   const cfg = GATEWAY_CONFIG.node2;
+  const apiKey = getKyuKey();
+  if (!apiKey) {
+    return {
+      kind: "not_configured",
+      result: {
+        ok: false,
+        code: "PROVIDER_NOT_CONFIGURED",
+        provider: cfg.id,
+        message: `${cfg.label} belum aktif di server. Silakan pilih provider lain yang berstatus Online.`,
+      },
+    };
+  }
+
   const url = new URL(`${cfg.baseUrl}${cfg.verifyPath}`);
   url.searchParams.set("email", email);
   url.searchParams.set("link", magicLink);
@@ -666,7 +824,17 @@ async function verifyViaKyu(
     },
     30000,
   );
-  if (!res) return { kind: "fallback" };
+  if (!res) {
+    return {
+      kind: "unreachable",
+      result: {
+        ok: false,
+        code: "PROVIDER_OFFLINE",
+        provider: cfg.id,
+        message: `${cfg.label} sedang tidak merespons. Coba pilih provider lain dan kirim link baru.`,
+      },
+    };
+  }
 
   if (isPayloadSuccess(res.status, res.payload)) {
     const verifiedData = extractVerifiedData(res.payload, email, orderId);
@@ -674,18 +842,18 @@ async function verifyViaKyu(
       kind: "success",
       result: {
         ok: true,
-        message: "Verifikasi berhasil.",
+        provider: cfg.id,
+        message: `Verifikasi berhasil via ${cfg.label}.`,
         data: verifiedData,
       },
     };
   }
 
-  const rawMsg = extractErrorMessage(res.payload);
-  const err = readableError(res.payload, res.status);
-  if (!isProviderFailure(res.status, res.payload, rawMsg) && isUserInputError(err.code ?? "", rawMsg)) {
-    return { kind: "user_error", result: err };
+  const err = readableError(res.payload, res.status, cfg.id);
+  if (res.status === 401 || res.status === 403) {
+    return { kind: "fallback", error: err };
   }
-  return { kind: "fallback", error: err };
+  return { kind: "user_error", result: err };
 }
 
 async function verifyViaLegacy(
@@ -693,6 +861,7 @@ async function verifyViaLegacy(
   magicLink: string,
   orderId?: string,
 ): Promise<ProviderCallOutcome> {
+  const cfg = GATEWAY_CONFIG.node3;
   const baseUrl = getLegacyBaseUrl();
   const res = await fetchJson(
     `${baseUrl}${API_ENDPOINTS.verify}`,
@@ -707,7 +876,17 @@ async function verifyViaLegacy(
     },
     30000,
   );
-  if (!res) return { kind: "fallback" };
+  if (!res) {
+    return {
+      kind: "unreachable",
+      result: {
+        ok: false,
+        code: "PROVIDER_OFFLINE",
+        provider: cfg.id,
+        message: `${cfg.label} sedang tidak merespons. Coba pilih provider lain dan kirim link baru.`,
+      },
+    };
+  }
 
   if (isPayloadSuccess(res.status, res.payload)) {
     const verifiedData = extractVerifiedData(res.payload, email, orderId);
@@ -715,20 +894,41 @@ async function verifyViaLegacy(
       kind: "success",
       result: {
         ok: true,
-        message: "Verifikasi berhasil.",
+        provider: cfg.id,
+        message: `Verifikasi berhasil via ${cfg.label}.`,
         data: verifiedData,
       },
     };
   }
 
-  return { kind: "user_error", result: readableError(res.payload, res.status) };
+  return { kind: "user_error", result: readableError(res.payload, res.status, cfg.id) };
 }
 
 const verifySchema = z.object({
   email: z.string().trim().min(3).max(320),
   magicLink: z.string().trim().min(10).max(4000),
   orderId: z.string().trim().max(160).optional(),
+  provider: gatewayIdSchema.optional(),
 });
+
+const VERIFY_BY_PROVIDER: Record<
+  GatewayId,
+  (email: string, magicLink: string, orderId?: string) => Promise<ProviderCallOutcome>
+> = {
+  node1: verifyViaTheresav,
+  node2: verifyViaKyu,
+  node3: verifyViaLegacy,
+};
+
+async function recordTestimonialSafely(data: ActionResult["data"]) {
+  if (!data) return;
+  try {
+    const { recordActivationTestimonial } = await import("@/lib/testimonials.functions");
+    recordActivationTestimonial(data);
+  } catch {
+    // non-blocking testimonial recording
+  }
+}
 
 export const verifyMagicLink = createServerFn({ method: "POST" })
   .validator((data: unknown) => verifySchema.parse(data))
@@ -737,28 +937,52 @@ export const verifyMagicLink = createServerFn({ method: "POST" })
       return { ok: false, code: "INVALID_EMAIL", message: errorMessageFor("INVALID_EMAIL") };
     }
 
-    // Priority order from api.txt:
-    // 1. Theresa API (Primary) -> 2. Kyzz API (Fallback #1) -> 3. Legacy Nimzz API (Fallback #2)
-    const tiers = [verifyViaTheresav, verifyViaKyu, verifyViaLegacy];
+    const cleanedLink = normalizeMagicLink(data.magicLink);
+
+    if (data.provider) {
+      const outcome = await VERIFY_BY_PROVIDER[data.provider](
+        data.email,
+        cleanedLink,
+        data.orderId,
+      );
+      if (outcome.kind === "success") {
+        await recordTestimonialSafely(outcome.result.data);
+        return outcome.result;
+      }
+      if (outcome.kind === "fallback") {
+        return (
+          outcome.error ?? {
+            ok: false,
+            code: "PROVIDER_OFFLINE",
+            provider: data.provider,
+            message: `${GATEWAY_CONFIG[data.provider].label} gagal memverifikasi link. Coba pilih provider lain dan kirim link baru.`,
+          }
+        );
+      }
+      return outcome.result;
+    }
+
+    // Legacy fallback when no explicit provider is passed:
+    // Only skip unconfigured/unreachable/auth-rejected providers; never re-submit an already-touched magic link.
+    const tiers: GatewayId[] = ["node1", "node2", "node3"];
     let lastError: ActionResult | undefined;
 
-    for (const runTier of tiers) {
-      const outcome = await runTier(data.email, data.magicLink, data.orderId);
+    for (const providerId of tiers) {
+      const outcome = await VERIFY_BY_PROVIDER[providerId](
+        data.email,
+        cleanedLink,
+        data.orderId,
+      );
       if (outcome.kind === "success") {
-        if (outcome.result.data) {
-          try {
-            const { recordActivationTestimonial } = await import("@/lib/testimonials.functions");
-            recordActivationTestimonial(outcome.result.data);
-          } catch {
-            // non-blocking testimonial recording
-          }
-        }
+        await recordTestimonialSafely(outcome.result.data);
         return outcome.result;
       }
       if (outcome.kind === "user_error") {
         return outcome.result;
       }
-      if (outcome.error) lastError = outcome.error;
+      if (outcome.kind === "fallback" && outcome.error) {
+        lastError = outcome.error;
+      }
     }
 
     return (

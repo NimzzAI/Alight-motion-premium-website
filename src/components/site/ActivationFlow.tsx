@@ -13,17 +13,20 @@ import {
 } from "@/components/site/activation/ActivationHelpers";
 import { ActivationStepper } from "@/components/site/activation/ActivationStepper";
 import { ActivationSuccessCard } from "@/components/site/activation/ActivationSuccessCard";
-import { SignalPipeline } from "@/components/site/MotionPrimitives";
+import { ProviderSelector } from "@/components/site/activation/ProviderSelector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useApiInfo } from "@/hooks/use-api-status";
+import { GATEWAY_CONFIG, GATEWAY_IDS, type GatewayId } from "@/config/api";
+import { useApiHealth, useApiInfo } from "@/hooks/use-api-status";
 import { sendMagicLink, verifyMagicLink, type ActionResult } from "@/lib/am-api.functions";
 
 type PersistedState = {
   step: Step;
   email: string;
   magicLink: string;
+  provider: GatewayId;
+  sentProvider?: GatewayId | undefined;
   orderId?: string | undefined;
   linkSentAt: number | null;
   sendResult: ActionResult | null;
@@ -31,6 +34,10 @@ type PersistedState = {
 };
 
 const QUICK_DOMAINS = ["@gmail.com", "@outlook.com", "@yahoo.com"] as const;
+
+function isGatewayId(value: unknown): value is GatewayId {
+  return value === "node1" || value === "node2" || value === "node3";
+}
 
 function loadPersistedState(): Partial<PersistedState> | null {
   if (typeof window === "undefined") return null;
@@ -66,6 +73,9 @@ export function ActivationFlow() {
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [email, setEmail] = useState("");
   const [magicLink, setMagicLink] = useState("");
+  const [provider, setProvider] = useState<GatewayId>("node1");
+  const [sentProvider, setSentProvider] = useState<GatewayId | undefined>(undefined);
+  const [hasExplicitProvider, setHasExplicitProvider] = useState(false);
   const [orderId, setOrderId] = useState<string | undefined>(undefined);
   const [sendResult, setSendResult] = useState<ActionResult | null>(null);
   const [verifyResult, setVerifyResult] = useState<ActionResult | null>(null);
@@ -74,6 +84,7 @@ export function ActivationFlow() {
   const [hydrated, setHydrated] = useState(false);
 
   const info = useApiInfo();
+  const health = useApiHealth();
   const send = useServerFn(sendMagicLink);
   const verify = useServerFn(verifyMagicLink);
 
@@ -84,6 +95,12 @@ export function ActivationFlow() {
   function goToStep(next: Step) {
     setDirection(next >= step ? "forward" : "back");
     setStep(next);
+  }
+
+  function handleSelectProvider(next: GatewayId) {
+    setProvider(next);
+    setHasExplicitProvider(true);
+    setSendResult(null);
   }
 
   useEffect(() => {
@@ -100,6 +117,11 @@ export function ActivationFlow() {
       }
       if (persisted.email) setEmail(persisted.email);
       if (persisted.magicLink) setMagicLink(persisted.magicLink);
+      if (isGatewayId(persisted.provider)) {
+        setProvider(persisted.provider);
+        setHasExplicitProvider(true);
+      }
+      if (isGatewayId(persisted.sentProvider)) setSentProvider(persisted.sentProvider);
       if (persisted.orderId) setOrderId(persisted.orderId);
       if (persisted.linkSentAt) setLinkSentAt(persisted.linkSentAt);
       if (persisted.sendResult) setSendResult(persisted.sendResult);
@@ -108,6 +130,15 @@ export function ActivationFlow() {
     }
     setHydrated(true);
   }, []);
+
+  // Auto-select the first online gateway until the user manually picks one
+  useEffect(() => {
+    if (!hydrated || hasExplicitProvider) return;
+    const activeId = health.data?.activeGatewayId;
+    if (activeId && isGatewayId(activeId)) {
+      setProvider(activeId);
+    }
+  }, [hydrated, hasExplicitProvider, health.data?.activeGatewayId]);
 
   useEffect(() => {
     if (linkSentAt === null || linkExpired) return;
@@ -121,35 +152,68 @@ export function ActivationFlow() {
       clearPersistedState();
       return;
     }
-    savePersistedState({ step, email, magicLink, orderId, linkSentAt, sendResult, verifyResult });
-  }, [hydrated, step, email, magicLink, orderId, linkSentAt, sendResult, verifyResult]);
+    savePersistedState({
+      step,
+      email,
+      magicLink,
+      provider,
+      sentProvider,
+      orderId,
+      linkSentAt,
+      sendResult,
+      verifyResult,
+    });
+  }, [
+    hydrated,
+    step,
+    email,
+    magicLink,
+    provider,
+    sentProvider,
+    orderId,
+    linkSentAt,
+    sendResult,
+    verifyResult,
+  ]);
 
   const sendMutation = useMutation({
-    mutationFn: (value: string) => send({ data: { email: value } }),
+    mutationFn: (payload: { email: string; provider: GatewayId }) => send({ data: payload }),
     onSuccess: (result) => {
       setSendResult(result);
       if (result.ok) {
-        if (result.data?.orderId) setOrderId(result.data.orderId);
+        const usedProvider = result.provider ?? provider;
+        setProvider(usedProvider);
+        setSentProvider(usedProvider);
+        setHasExplicitProvider(true);
+        setOrderId(result.data?.orderId);
+        setMagicLink("");
+        setVerifyResult(null);
         setLinkSentAt(Date.now());
         setNowTick(Date.now());
-        toast.success("Magic Link berhasil dikirim ke email kamu.");
+        toast.success(`Magic Link berhasil dikirim via ${GATEWAY_CONFIG[usedProvider].label}.`);
         goToStep(3);
       }
     },
     onError: () =>
       setSendResult({
         ok: false,
+        provider,
         message: "Permintaan gagal dikirim. Periksa koneksi internet kamu lalu coba lagi.",
       }),
   });
 
   const verifyMutation = useMutation({
-    mutationFn: (values: { email: string; magicLink: string; orderId?: string | undefined }) =>
-      verify({ data: values }),
+    mutationFn: (values: {
+      email: string;
+      magicLink: string;
+      provider: GatewayId;
+      orderId?: string | undefined;
+    }) => verify({ data: values }),
     onSuccess: (result) => setVerifyResult(result),
     onError: () =>
       setVerifyResult({
         ok: false,
+        provider,
         message: "Permintaan gagal dikirim. Periksa koneksi internet kamu lalu coba lagi.",
       }),
   });
@@ -158,10 +222,31 @@ export function ActivationFlow() {
     goToStep(1);
     setMagicLink("");
     setOrderId(undefined);
+    setSentProvider(undefined);
     setSendResult(null);
     setVerifyResult(null);
     setLinkSentAt(null);
     clearPersistedState();
+  }
+
+  function switchToNextProviderAndResend() {
+    const onlineOthers = (health.data?.gateways ?? [])
+      .filter((g) => g.online && g.id !== provider)
+      .map((g) => g.id);
+    const currentIndex = GATEWAY_IDS.indexOf(provider);
+    const fallbackNext = GATEWAY_IDS[(currentIndex + 1) % GATEWAY_IDS.length] ?? "node2";
+    const nextProvider = onlineOthers[0] ?? fallbackNext;
+
+    setProvider(nextProvider);
+    setHasExplicitProvider(true);
+    setSentProvider(undefined);
+    setMagicLink("");
+    setOrderId(undefined);
+    setSendResult(null);
+    setVerifyResult(null);
+    setLinkSentAt(null);
+    goToStep(2);
+    toast.info(`Beralih ke ${GATEWAY_CONFIG[nextProvider].label}. Silakan kirim link baru.`);
   }
 
   async function handlePasteMagicLink() {
@@ -183,6 +268,11 @@ export function ActivationFlow() {
   const showDomainChips = trimmedEmail.length > 0 && !trimmedEmail.includes("@");
   const trimmedLink = magicLink.trim();
   const linkLooksLikeUrl = /^https?:\/\/\S{8,}$/i.test(trimmedLink);
+  const activeProviderCfg = GATEWAY_CONFIG[provider];
+  const providerMismatchNotice =
+    sentProvider && sentProvider !== provider
+      ? `Magic Link sebelumnya dikirim lewat ${GATEWAY_CONFIG[sentProvider].label}. Disarankan verifikasi di provider yang sama agar link tidak terbaca invalid.`
+      : undefined;
 
   if (verifyResult?.ok) {
     return (
@@ -209,18 +299,25 @@ export function ActivationFlow() {
             {STEP_META[step].title}
           </h2>
 
-          {emailValid && (
-            <span className="ink-tag ink-tag--out">
-              <i className="fa-regular fa-envelope text-xs text-signal" aria-hidden="true" />
-              <span>{trimmedEmail}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="ink-tag ink-tag--in">
+              <i className="fa-solid fa-server text-[11px]" aria-hidden="true" />
+              <span>{activeProviderCfg.label}</span>
             </span>
-          )}
+            {emailValid && (
+              <span className="ink-tag ink-tag--out">
+                <i className="fa-regular fa-envelope text-xs text-signal" aria-hidden="true" />
+                <span>{trimmedEmail}</span>
+              </span>
+            )}
+          </div>
         </div>
 
         {step === 1 && (
           <div className="mt-6 space-y-5">
             <p className="text-sm leading-relaxed text-ink-2">
-              Masukkan email aktif yang ingin kamu aktifkan status Alight Motion Pro-nya.
+              Masukkan email aktif dan pilih provider server yang ingin digunakan untuk aktivasi
+              Alight Motion Pro.
             </p>
 
             <div className="space-y-2">
@@ -273,6 +370,8 @@ export function ActivationFlow() {
               </p>
             </div>
 
+            <ProviderSelector value={provider} onChange={handleSelectProvider} />
+
             <Notice tone="warning">
               Gunakan email yang benar-benar bisa kamu buka sekarang karena Magic Link verifikasi
               akan dikirim ke email tersebut.
@@ -290,11 +389,15 @@ export function ActivationFlow() {
         {step === 2 && (
           <div className="mt-6 space-y-5">
             <p className="text-sm leading-relaxed text-ink-2">
-              Tekan tombol Kirim Link. Sistem akan memproses permintaan melalui server tercepat
-              secara otomatis dan mengirimkan tautan verifikasi ke email kamu.
+              Pilih provider yang berstatus Online lalu tekan Kirim Link. Jika satu provider sedang
+              limit atau bermasalah, kamu bisa langsung pindah ke provider lain di bawah ini.
             </p>
 
-            <SignalPipeline compact />
+            <ProviderSelector
+              value={provider}
+              onChange={handleSelectProvider}
+              disabled={sendMutation.isPending}
+            />
 
             <div className="space-y-2">
               <Label htmlFor="email-step2" className="text-sm font-semibold text-ink">
@@ -313,17 +416,17 @@ export function ActivationFlow() {
               <Button
                 type="button"
                 disabled={!emailValid || sendMutation.isPending}
-                onClick={() => sendMutation.mutate(trimmedEmail)}
+                onClick={() => sendMutation.mutate({ email: trimmedEmail, provider })}
               >
                 {sendMutation.isPending ? (
                   <>
                     <i className="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true" />
-                    <span>Mengirim link via gateway…</span>
+                    <span>Mengirim via {activeProviderCfg.label}…</span>
                   </>
                 ) : (
                   <>
                     <i className="fa-solid fa-paper-plane text-xs" aria-hidden="true" />
-                    <span>Kirim Link Sekarang</span>
+                    <span>Kirim Link via {activeProviderCfg.label}</span>
                   </>
                 )}
               </Button>
@@ -345,9 +448,7 @@ export function ActivationFlow() {
         {step === 3 && (
           <div className="mt-6 space-y-5">
             {sendResult?.ok && (
-              <Notice tone="success">
-                Link berhasil dikirim. Sekarang buka inbox atau folder Spam email kamu.
-              </Notice>
+              <Notice tone="success">{sendResult.message}</Notice>
             )}
 
             {linkSentAt !== null && (
@@ -374,7 +475,7 @@ export function ActivationFlow() {
                 type="button"
                 variant="outline"
                 disabled={sendMutation.isPending}
-                onClick={() => sendMutation.mutate(trimmedEmail)}
+                onClick={() => sendMutation.mutate({ email: trimmedEmail, provider })}
               >
                 <i
                   className={
@@ -384,7 +485,14 @@ export function ActivationFlow() {
                   }
                   aria-hidden="true"
                 />
-                <span>{sendMutation.isPending ? "Mengirim…" : "Kirim ulang link"}</span>
+                <span>
+                  {sendMutation.isPending
+                    ? "Mengirim…"
+                    : `Kirim ulang (${activeProviderCfg.label})`}
+                </span>
+              </Button>
+              <Button type="button" variant="outline" onClick={() => goToStep(2)}>
+                <span>Ganti Provider</span>
               </Button>
             </div>
           </div>
@@ -437,21 +545,36 @@ export function ActivationFlow() {
             className="mt-6 space-y-5"
             onSubmit={(event) => {
               event.preventDefault();
+              const matchingOrderId =
+                orderId && (!sentProvider || sentProvider === provider) ? orderId : undefined;
               verifyMutation.mutate({
                 email: trimmedEmail,
                 magicLink: trimmedLink,
-                ...(orderId ? { orderId } : {}),
+                provider,
+                ...(matchingOrderId ? { orderId: matchingOrderId } : {}),
               });
             }}
           >
             <p className="text-sm leading-relaxed text-ink-2">
-              Tempel URL Magic Link yang tadi kamu salin ke kolom di bawah, lalu tekan Verifikasi
-              dan Aktivasi.
+              Tempel URL Magic Link yang tadi kamu salin ke kolom di bawah, lalu verifikasi
+              menggunakan provider yang sama saat pengiriman link.
             </p>
 
             {linkSentAt !== null && (
               <CountdownBanner secondsLeft={secondsLeft} linkExpired={linkExpired} />
             )}
+
+            <ProviderSelector
+              value={provider}
+              onChange={(next) => {
+                setProvider(next);
+                setHasExplicitProvider(true);
+                setVerifyResult(null);
+              }}
+              disabled={verifyMutation.isPending}
+              compact
+              lockedNotice={providerMismatchNotice}
+            />
 
             <div className="space-y-2">
               <Label htmlFor="email-step5" className="text-sm font-semibold text-ink">
@@ -516,12 +639,12 @@ export function ActivationFlow() {
                 {verifyMutation.isPending ? (
                   <>
                     <i className="fa-solid fa-spinner fa-spin text-xs" aria-hidden="true" />
-                    <span>Memverifikasi melalui failover gateway…</span>
+                    <span>Memverifikasi via {activeProviderCfg.label}…</span>
                   </>
                 ) : (
                   <>
                     <i className="fa-solid fa-shield-halved text-xs" aria-hidden="true" />
-                    <span>Verifikasi dan Aktivasi</span>
+                    <span>Verifikasi via {activeProviderCfg.label}</span>
                   </>
                 )}
               </Button>
@@ -531,21 +654,34 @@ export function ActivationFlow() {
             </div>
 
             {verifyResult && !verifyResult.ok && (
-              <Notice tone="error">
-                {verifyResult.message}
-                {verifyResult.code ? ` (${verifyResult.code})` : ""}
-              </Notice>
-            )}
+              <div className="space-y-3">
+                <Notice tone="error">
+                  <span className="font-semibold">
+                    {verifyResult.provider
+                      ? `${GATEWAY_CONFIG[verifyResult.provider].label}: `
+                      : ""}
+                  </span>
+                  {verifyResult.message}
+                  {verifyResult.code ? ` (${verifyResult.code})` : ""}
+                </Notice>
 
-            {verifyResult &&
-              !verifyResult.ok &&
-              (verifyResult.code === "INVALID_OOB_CODE" ||
-                verifyResult.code === "EXPIRED_OOB_CODE") && (
-                <Button type="button" variant="outline" onClick={restartFlow} className="w-full">
-                  <i className="fa-solid fa-rotate-left text-xs" aria-hidden="true" />
-                  <span>Ulang dari awal</span>
-                </Button>
-              )}
+                <div className="flex flex-wrap gap-2.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={switchToNextProviderAndResend}
+                    className="flex-1"
+                  >
+                    <i className="fa-solid fa-shuffle text-xs" aria-hidden="true" />
+                    <span>Coba Provider Lain (Kirim Link Baru)</span>
+                  </Button>
+                  <Button type="button" variant="outline" onClick={restartFlow}>
+                    <i className="fa-solid fa-rotate-left text-xs" aria-hidden="true" />
+                    <span>Ulang dari awal</span>
+                  </Button>
+                </div>
+              </div>
+            )}
           </form>
         )}
       </div>
